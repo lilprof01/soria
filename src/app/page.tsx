@@ -6,6 +6,7 @@ import { Hero } from "@/components/site/hero";
 import { Marquee } from "@/components/site/marquee";
 import { Prices } from "@/components/site/prices";
 import { Reviews } from "@/components/site/reviews";
+import { ScrollToTop } from "@/components/site/scroll-to-top";
 import { Services } from "@/components/site/services";
 import { SiteFooter } from "@/components/site/site-footer";
 import { SiteHeader } from "@/components/site/site-header";
@@ -52,6 +53,7 @@ export default function Home() {
       </main>
       <SiteFooter />
       <FloatingWhatsApp />
+      <ScrollToTop />
     </>
   );
 }

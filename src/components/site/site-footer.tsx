@@ -30,7 +30,9 @@ export function SiteFooter() {
         <div className="flex flex-col gap-3 text-[14px] text-cream/70">
           <span className="mb-2 text-[11px] tracking-[0.25em] text-accent">CONTACT</span>
           <a href={`tel:${business.phoneE164}`} className="w-fit hover:text-accent">{business.phoneDisplay}</a>
-          <a href={`mailto:${business.email}`} className="w-fit hover:text-accent">{business.email}</a>
+          {business.email && (
+            <a href={`mailto:${business.email}`} className="w-fit hover:text-accent">{business.email}</a>
+          )}
           <span>{business.addressLines.slice(0, 2).join(", ")}</span>
         </div>
       </div>

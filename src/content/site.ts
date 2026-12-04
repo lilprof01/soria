@@ -71,7 +71,8 @@ export const business = {
   phoneDisplay: "0810 759 7790",
   phoneE164: "+2348107597790",
   whatsapp: "2348107597790",
-  email: "hello@soria.com.ng",
+  /** null hides the email everywhere until she has a real address. */
+  email: null as string | null,
   instagram: "https://www.instagram.com/sorialash_and_browslounge/",
   instagramHandle: "@sorialash_and_browslounge",
   tiktok: "https://www.tiktok.com/@lashtechinsangoota_soria",
