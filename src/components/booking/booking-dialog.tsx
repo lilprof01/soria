@@ -3,7 +3,7 @@
 import { Dialog } from "radix-ui";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useLenis } from "lenis/react";
-import { Check, ChevronDown, Copy, Landmark, Plus, X } from "lucide-react";
+import { ArrowRight, Check, ChevronDown, Copy, Landmark, Plus, X } from "lucide-react";
 import { WhatsAppIcon } from "@/components/icons";
 import { useBooking } from "@/components/booking/booking-provider";
 import { booking, payment, priceCategoryLabels, type PriceCategory } from "@/content/site";
@@ -17,7 +17,6 @@ import {
   itemPriceLabel,
   itemsFromIds,
   longDate,
-  proofWhatsappLink,
   quote,
   slotHours,
 } from "@/lib/booking";
@@ -79,13 +78,13 @@ function BookingFlow({
   const [hour, setHour] = useState<number | null>(null);
   const [name, setName] = useState("");
   const [note, setNote] = useState("");
-  const [sent, setSent] = useState(false);
+  const [step, setStep] = useState<"form" | "pay" | "sent">("form");
   const bodyRef = useRef<HTMLDivElement>(null);
 
   // Each view (form / deposit) starts at the top.
   useEffect(() => {
     bodyRef.current?.scrollTo({ top: 0 });
-  }, [sent]);
+  }, [step]);
 
   const slotOk = dateKey !== null && hour !== null && isSlotOpen(dateKey, hour);
   const ready = items.length > 0 && slotOk && name.trim().length > 1;
@@ -108,9 +107,15 @@ function BookingFlow({
     <>
       <header className="flex items-start justify-between gap-6 border-b border-line px-5 py-5 sm:px-8 sm:py-6">
         <div className="flex flex-col gap-1">
-          <span className={label}>{sent ? "Almost done" : "Booking"}</span>
+          <span className={label}>
+            {step === "form" ? "Booking" : step === "pay" ? "Almost done" : "Booking sent"}
+          </span>
           <Dialog.Title className="font-display text-[30px] leading-none sm:text-[36px]">
-            {sent ? "Lock in your slot." : "Book your appointment."}
+            {step === "form"
+              ? "Book your appointment."
+              : step === "pay"
+                ? "Lock in your slot."
+                : "See you soon."}
           </Dialog.Title>
         </div>
         <Dialog.Close
@@ -122,10 +127,13 @@ function BookingFlow({
       </header>
 
       <div ref={bodyRef} data-lenis-prevent className="flex-1 overflow-y-auto overscroll-contain">
-        {sent && details ? (
-          <DepositPanel
+        {step === "sent" && details ? (
+          <SentPanel href={bookingWhatsappLink(details)} />
+        ) : step === "pay" && details ? (
+          <PaymentPanel
             details={details}
-            depositLabel={q.hasPrice ? `${from}${formatNaira(q.depositKobo)}` : null}
+            depositKobo={q.hasPrice ? q.depositKobo : null}
+            isMinimum={q.isMinimum}
           />
         ) : (
           <div className="flex flex-col gap-9 px-5 py-7 sm:px-8">
@@ -285,7 +293,7 @@ function BookingFlow({
                 </div>
               )}
               <p className="text-[13px] text-muted">
-                Open daily {hourLabel(booking.firstHour)} – 8pm. Times are a request until the
+                Open daily {hourLabel(booking.firstHour)} to 8pm. Times are a request until the
                 studio confirms.
               </p>
             </section>
@@ -322,18 +330,28 @@ function BookingFlow({
       </div>
 
       <footer className="border-t border-line bg-surface/70 px-5 py-4 sm:px-8 sm:py-5">
-        {sent ? (
-          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-            <button
-              type="button"
-              onClick={finish}
-              className="inline-flex h-14 items-center justify-center bg-ink sm:order-2 text-[12px] font-semibold tracking-[0.22em] text-bg transition-colors hover:bg-accent hover:text-on-accent"
+        {step === "sent" ? (
+          <button
+            type="button"
+            onClick={finish}
+            className="inline-flex h-14 w-full items-center justify-center bg-ink text-[12px] font-semibold tracking-[0.22em] text-bg transition-colors hover:bg-accent hover:text-on-accent"
+          >
+            DONE
+          </button>
+        ) : step === "pay" && details ? (
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-[1fr_1.6fr]">
+            <a
+              href={bookingWhatsappLink(details)}
+              target="_blank"
+              rel="noopener"
+              onClick={() => setStep("sent")}
+              className="inline-flex h-14 items-center justify-center gap-3 bg-accent text-[12px] font-semibold tracking-[0.22em] text-on-accent transition-colors duration-300 hover:bg-ink hover:text-bg sm:order-2"
             >
-              DONE
-            </button>
+              <WhatsAppIcon className="size-5" /> CONFIRM BOOKING
+            </a>
             <button
               type="button"
-              onClick={() => setSent(false)}
+              onClick={() => setStep("form")}
               className="inline-flex h-14 items-center justify-center border border-ink/20 text-[12px] font-medium tracking-[0.2em] transition-colors hover:border-accent"
             >
               EDIT BOOKING
@@ -363,15 +381,13 @@ function BookingFlow({
               )}
             </div>
             {details ? (
-              <a
-                href={bookingWhatsappLink(details)}
-                target="_blank"
-                rel="noopener"
-                onClick={() => setSent(true)}
+              <button
+                type="button"
+                onClick={() => setStep("pay")}
                 className="inline-flex h-14 items-center justify-center gap-3 bg-accent px-8 text-[12px] font-semibold tracking-[0.22em] text-on-accent transition-colors duration-300 hover:bg-ink hover:text-bg"
               >
-                <WhatsAppIcon className="size-5" /> BOOK NOW
-              </a>
+                CONTINUE TO PAYMENT <ArrowRight className="size-4" />
+              </button>
             ) : (
               <div className="flex flex-col items-stretch gap-1.5 sm:items-end">
                 <button
@@ -379,7 +395,7 @@ function BookingFlow({
                   disabled
                   className="inline-flex h-14 items-center justify-center gap-3 bg-ink/10 px-8 text-[12px] font-semibold tracking-[0.22em] text-muted"
                 >
-                  <WhatsAppIcon className="size-5" /> BOOK NOW
+                  CONTINUE TO PAYMENT <ArrowRight className="size-4" />
                 </button>
                 <span className="text-center text-[12px] text-muted sm:text-right">
                   Add {missing.join(", ")}
@@ -393,33 +409,47 @@ function BookingFlow({
   );
 }
 
-function DepositPanel({
+function PaymentPanel({
   details,
-  depositLabel,
+  depositKobo,
+  isMinimum,
 }: {
-  details: { dateKey: string; hour: number; name: string };
-  depositLabel: string | null;
+  details: { dateKey: string; hour: number; items: { id: string }[] };
+  depositKobo: number | null;
+  isMinimum: boolean;
 }) {
   return (
     <div className="flex flex-col gap-6 px-5 py-7 sm:px-8">
       <p className="text-[15px] leading-relaxed text-muted">
-        Your booking request for{" "}
+        {details.items.length} service{details.items.length > 1 ? "s" : ""} on{" "}
         <strong className="font-medium text-ink">{longDate(details.dateKey)}</strong> at{" "}
-        <strong className="font-medium text-ink">{hourLabel(details.hour)}</strong> is ready in
-        WhatsApp. Send that message, then pay the deposit below.
+        <strong className="font-medium text-ink">{hourLabel(details.hour)}</strong>. Pay the deposit
+        to lock in this slot.
       </p>
 
-      <div
-        role="status"
-        className="grain relative flex flex-col gap-5 bg-night p-6 text-cream sm:p-7"
-      >
+      <div className="grain relative flex flex-col gap-5 bg-night p-6 text-cream sm:p-7">
         <div className="flex items-center gap-3">
           <Landmark className="size-5 text-accent" aria-hidden />
           <span className="text-[12px] font-medium tracking-[0.25em] text-accent">
             PAY {booking.depositPercent}% DEPOSIT
           </span>
         </div>
-        {depositLabel && <p className="font-display text-[40px] leading-none">{depositLabel}</p>}
+        {depositKobo !== null ? (
+          <div className="flex flex-col gap-2">
+            <p className="font-display text-[40px] leading-none">{formatNaira(depositKobo)}</p>
+            {isMinimum && (
+              <p className="text-[13px] leading-relaxed text-cream/70">
+                Based on starting prices. If your final price is higher, Soria will let you know the
+                balance.
+              </p>
+            )}
+          </div>
+        ) : (
+          <p className="text-[15px] leading-relaxed text-cream/80">
+            Your service is priced on enquiry, so Soria will tell you the deposit amount on
+            WhatsApp.
+          </p>
+        )}
         <dl className="flex flex-col divide-y divide-white/10 border-t border-white/15">
           <Detail term="Bank" value={payment.bankName} />
           <Detail term="Account number" value={payment.accountNumber} copy />
@@ -427,20 +457,49 @@ function DepositPanel({
         </dl>
       </div>
 
-      <div className="flex flex-col gap-3 border border-accent/50 bg-surface p-5">
-        <p className="text-[15px] leading-relaxed">
-          <strong className="font-medium">Send your proof of payment to Soria on WhatsApp.</strong>{" "}
-          Your booking is confirmed only after she receives it and replies.
+      <ol className="flex flex-col gap-3 border border-accent/50 bg-surface p-5 text-[15px] leading-relaxed">
+        {[
+          depositKobo !== null
+            ? "Transfer the deposit to the account above."
+            : "Tap Confirm booking to ask Soria for your deposit amount.",
+          "Tap Confirm booking. WhatsApp opens with your booking details filled in.",
+          "Send the message, then attach your payment screenshot in the same chat.",
+        ].map((step, i) => (
+          <li key={step} className="flex gap-3">
+            <span className="grid size-6 shrink-0 place-items-center rounded-full bg-accent text-[12px] font-semibold text-on-accent">
+              {i + 1}
+            </span>
+            <span>{step}</span>
+          </li>
+        ))}
+      </ol>
+    </div>
+  );
+}
+
+function SentPanel({ href }: { href: string }) {
+  return (
+    <div className="flex flex-col items-start gap-6 px-5 py-9 sm:px-8">
+      <span className="grid size-14 place-items-center rounded-full bg-accent text-on-accent">
+        <Check className="size-6" />
+      </span>
+      <div className="flex flex-col gap-3">
+        <p className="text-[17px] leading-relaxed">
+          <strong className="font-medium">Don&apos;t forget your proof of payment.</strong> Attach
+          your transfer screenshot in the WhatsApp chat with Soria.
         </p>
-        <a
-          href={proofWhatsappLink(details)}
-          target="_blank"
-          rel="noopener"
-          className="inline-flex h-12 items-center justify-center gap-3 self-start bg-accent px-6 text-[12px] font-semibold tracking-[0.2em] text-on-accent transition-colors hover:bg-ink hover:text-bg"
-        >
-          <WhatsAppIcon className="size-4" /> SEND PROOF OF PAYMENT
-        </a>
+        <p className="text-[15px] leading-relaxed text-muted">
+          Your booking is confirmed once she receives it and replies.
+        </p>
       </div>
+      <a
+        href={href}
+        target="_blank"
+        rel="noopener"
+        className="inline-flex items-center gap-2 text-[13px] font-medium tracking-[0.12em] text-accent-ink underline-offset-4 hover:underline"
+      >
+        <WhatsAppIcon className="size-4" /> WhatsApp didn&apos;t open? Try again
+      </a>
     </div>
   );
 }

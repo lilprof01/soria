@@ -88,7 +88,7 @@ export const business = {
   /** Exact studio pin from her Google Maps share link. */
   geo: { lat: 6.712652, lng: 3.246299 },
   mapUrl: "https://maps.app.goo.gl/HEEGUxsFKVaZvPUW6",
-  hours: [{ days: "Monday – Sunday", hours: "8:00am – 8:00pm" }] satisfies OpeningHours[],
+  hours: [{ days: "Monday to Sunday", hours: "8:00am to 8:00pm" }] satisfies OpeningHours[],
   tiktokLikes: "64K+",
   tagline: "Look good · Feel good · Be you",
   /** Opening time and closing time, 24h, every day. */
@@ -300,7 +300,7 @@ export const policies = {
   items: [
     { title: "50% deposit", body: "Pay half upfront to lock in your appointment." },
     { title: "Fixed prices", body: "Our prices are non-negotiable." },
-    { title: "Refill in 2–3 weeks", body: "Recommended to keep lashes full." },
+    { title: "Refill in 2-3 weeks", body: "Recommended to keep lashes full." },
     { title: "Lash fall-off cover", body: "Excessive fall-off within 3 days? We fix it free." },
   ],
 };
@@ -476,7 +476,7 @@ export const faqs = [
   },
   {
     q: "How long do lash extensions last?",
-    a: "With good aftercare, a set looks its best for 2–3 weeks, so we recommend a refill in that window. If you notice excessive fall-off within 3 days, we fix it for free.",
+    a: "With good aftercare, a set looks its best for 2-3 weeks, so we recommend a refill in that window. If you notice excessive fall-off within 3 days, we fix it for free.",
   },
   {
     q: "How should I prepare for my lash appointment?",

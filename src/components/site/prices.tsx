@@ -24,7 +24,7 @@ function PriceValue({ item }: { item: PriceItem }) {
   if (item.pricing === "range" && item.priceMaxKobo) {
     return (
       <>
-        {formatNaira(item.priceKobo)} – {formatNaira(item.priceMaxKobo)}
+        {formatNaira(item.priceKobo)} to {formatNaira(item.priceMaxKobo)}
       </>
     );
   }

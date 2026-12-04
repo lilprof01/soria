@@ -14,7 +14,7 @@ export const metadata: Metadata = {
     template: `%s | ${business.name}`,
   },
   description:
-    "Lash extensions, brows, semi-permanent brows, nails, hair and pedicure in Sango Ota, Ogun State. Fixed prices from ₦7,000, open daily 8am–8pm. Book online in minutes.",
+    "Lash extensions, brows, semi-permanent brows, nails, hair and pedicure in Sango Ota, Ogun State. Fixed prices from ₦7,000, open daily 8am to 8pm. Book online in minutes.",
   applicationName: business.name,
   keywords: [
     "lash extensions Sango Ota",

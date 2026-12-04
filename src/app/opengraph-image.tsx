@@ -32,7 +32,7 @@ export default async function Image() {
         <div style={{ marginTop: 44, width: 96, height: 2, background: "#b48ddb" }} />
         <div style={{ marginTop: 40, fontSize: 38 }}>Lash extensions · Brows · Nails · Hair</div>
         <div style={{ marginTop: 14, fontSize: 30, color: "#cdb0ea" }}>
-          Sango Ota, Ogun State · Open daily 8am – 8pm
+          Sango Ota, Ogun State · Open daily 8am to 8pm
         </div>
       </div>
       <svg width="260" height="260" viewBox="0 0 64 64">

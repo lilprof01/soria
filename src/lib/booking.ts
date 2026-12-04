@@ -75,7 +75,7 @@ export function longDate(key: string) {
 export function itemPriceLabel(item: PriceItem) {
   if (!item.showPrice) return "price on enquiry";
   if (item.pricing === "range" && item.priceMaxKobo)
-    return `${formatNaira(item.priceKobo)} – ${formatNaira(item.priceMaxKobo)}`;
+    return `${formatNaira(item.priceKobo)} to ${formatNaira(item.priceMaxKobo)}`;
   return `${item.pricing === "from" ? "from " : ""}${formatNaira(item.priceKobo)}`;
 }
 
@@ -114,18 +114,16 @@ export function bookingWhatsappLink({ items, dateKey, hour, name, note }: Bookin
   ];
   if (q.hasPrice) {
     lines.push(``, `Estimated total: ${from}${formatNaira(q.totalKobo)}`);
-    lines.push(`${booking.depositPercent}% deposit: ${from}${formatNaira(q.depositKobo)}`);
+    lines.push(
+      `Deposit paid (${booking.depositPercent}%): ${formatNaira(q.depositKobo)} to ${payment.bankName} ${payment.accountNumber}`,
+    );
   }
   if (note.trim()) lines.push(``, `Note: ${note.trim()}`);
   lines.push(
     ``,
-    `I'll pay the deposit to ${payment.bankName} (${payment.accountNumber}) and send proof of payment here.`,
+    q.hasPrice
+      ? `I'm attaching my proof of payment in this chat.`
+      : `Please let me know the deposit amount so I can pay and lock in my slot.`,
   );
   return whatsappLink(lines.join("\n"));
-}
-
-export function proofWhatsappLink(details: Pick<BookingDetails, "dateKey" | "hour" | "name">) {
-  return whatsappLink(
-    `Hi Soria, this is ${details.name.trim()}. Here is my proof of payment for the ${booking.depositPercent}% deposit for my booking on ${longDate(details.dateKey)} at ${hourLabel(details.hour)}.`,
-  );
 }
