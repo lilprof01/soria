@@ -6,7 +6,7 @@ import { useRef } from "react";
 import { ArrowDown, ArrowUpRight } from "lucide-react";
 import { SplitWords } from "@/components/motion";
 import { business } from "@/content/site";
-import { whatsappLink } from "@/lib/utils";
+import { BookButton } from "@/components/booking/book-button";
 
 const ease = [0.22, 1, 0.36, 1] as const;
 
@@ -19,9 +19,16 @@ export function Hero() {
   const fade = useTransform(scrollYProgress, [0, 0.7], [1, 0]);
 
   return (
-    <section ref={ref} id="top" className="relative min-h-[100svh] overflow-hidden pt-[76px] lg:pt-[88px]">
+    <section
+      ref={ref}
+      id="top"
+      className="relative min-h-[100svh] overflow-hidden pt-[76px] lg:pt-[88px]"
+    >
       <div className="container-luxe grid min-h-[calc(100svh-76px)] grid-cols-1 gap-10 pb-10 lg:min-h-[calc(100svh-88px)] lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:gap-16 lg:pb-12">
-        <motion.div style={{ y: textY, opacity: fade }} className="relative z-10 flex flex-col justify-center gap-8 pt-6 lg:pt-0">
+        <motion.div
+          style={{ y: textY, opacity: fade }}
+          className="relative z-10 flex flex-col justify-center gap-8 pt-6 lg:pt-0"
+        >
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -53,8 +60,8 @@ export function Hero() {
             transition={{ duration: 1, ease, delay: 1.1 }}
             className="max-w-[460px] text-[17px] leading-[1.75] text-muted lg:text-lg"
           >
-            Lashes that captivate. Brows that define. Nails, hair and pedicure to finish, by appointment
-            seven days a week.
+            Lashes that captivate. Brows that define. Nails, hair and pedicure to finish, by
+            appointment seven days a week.
           </motion.p>
 
           <motion.div
@@ -63,15 +70,10 @@ export function Hero() {
             transition={{ duration: 1, ease, delay: 1.25 }}
             className="flex flex-wrap gap-3"
           >
-            <a
-              href={whatsappLink()}
-              target="_blank"
-              rel="noopener"
-              className="group inline-flex h-14 items-center gap-3 bg-accent px-8 text-[12px] font-semibold tracking-[0.22em] text-on-accent transition-colors duration-300 hover:bg-ink hover:text-bg"
-            >
+            <BookButton className="group inline-flex h-14 items-center gap-3 bg-accent px-8 text-[12px] font-semibold tracking-[0.22em] text-on-accent transition-colors duration-300 hover:bg-ink hover:text-bg">
               BOOK AN APPOINTMENT
               <ArrowUpRight className="size-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-            </a>
+            </BookButton>
             <a
               href="#prices"
               className="inline-flex h-14 items-center border border-ink/25 px-8 text-[12px] font-medium tracking-[0.22em] transition-colors duration-300 hover:border-accent hover:text-accent-ink"

@@ -4,7 +4,8 @@ import { AnimatePresence, motion, useMotionValueEvent, useScroll } from "motion/
 import { useLenis } from "lenis/react";
 import { useState } from "react";
 import { business, navLinks } from "@/content/site";
-import { cn, whatsappLink } from "@/lib/utils";
+import { cn } from "@/lib/utils";
+import { BookButton } from "@/components/booking/book-button";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { InstagramIcon, TikTokIcon } from "@/components/icons";
 
@@ -40,12 +41,19 @@ export function SiteHeader() {
         )}
       >
         <div className="container-luxe flex h-[76px] items-center justify-between gap-6 lg:h-[88px]">
-          <a href="#top" className={cn("relative z-10 flex flex-col leading-none", open && "text-cream")} aria-label={`${business.name} home`}>
+          <a
+            href="#top"
+            className={cn("relative z-10 flex flex-col leading-none", open && "text-cream")}
+            aria-label={`${business.name} home`}
+          >
             <span className="font-display text-[28px] tracking-[0.32em] lg:text-[32px]">SORIA</span>
             <span className="mt-1 text-[9px] tracking-[0.42em] text-accent-ink">BEAUTY STUDIO</span>
           </a>
 
-          <nav aria-label="Main" className="hidden items-center gap-9 text-[13px] font-medium tracking-[0.2em] lg:flex">
+          <nav
+            aria-label="Main"
+            className="hidden items-center gap-9 text-[13px] font-medium tracking-[0.2em] lg:flex"
+          >
             {navLinks.map((l) => (
               <a key={l.href} href={l.href} className="group relative py-2 uppercase">
                 {l.label}
@@ -56,14 +64,9 @@ export function SiteHeader() {
 
           <div className={cn("relative z-10 flex items-center gap-3", open && "text-cream")}>
             <ThemeToggle />
-            <a
-              href={whatsappLink()}
-              target="_blank"
-              rel="noopener"
-              className="hidden h-11 items-center bg-accent px-6 text-[12px] font-semibold tracking-[0.22em] text-on-accent transition-colors duration-300 hover:bg-ink hover:text-bg sm:inline-flex"
-            >
+            <BookButton className="hidden h-11 items-center bg-accent px-6 text-[12px] font-semibold tracking-[0.22em] text-on-accent transition-colors duration-300 hover:bg-ink hover:text-bg sm:inline-flex">
               BOOK NOW
-            </a>
+            </BookButton>
             <button
               type="button"
               onClick={() => toggle(!open)}
@@ -73,8 +76,18 @@ export function SiteHeader() {
               className="grid size-11 place-items-center lg:hidden"
             >
               <span className="relative block h-3 w-6">
-                <span className={cn("absolute left-0 top-0 h-px w-6 bg-current transition-transform duration-500 ease-luxe", open && "translate-y-1.5 rotate-45")} />
-                <span className={cn("absolute bottom-0 left-0 h-px w-6 bg-current transition-transform duration-500 ease-luxe", open && "-translate-y-1.5 -rotate-45")} />
+                <span
+                  className={cn(
+                    "absolute left-0 top-0 h-px w-6 bg-current transition-transform duration-500 ease-luxe",
+                    open && "translate-y-1.5 rotate-45",
+                  )}
+                />
+                <span
+                  className={cn(
+                    "absolute bottom-0 left-0 h-px w-6 bg-current transition-transform duration-500 ease-luxe",
+                    open && "-translate-y-1.5 -rotate-45",
+                  )}
+                />
               </span>
             </button>
           </div>
@@ -91,7 +104,10 @@ export function SiteHeader() {
             transition={{ duration: 0.8, ease: [0.76, 0, 0.24, 1] }}
             className="fixed inset-0 z-40 flex flex-col bg-night text-cream lg:hidden"
           >
-            <nav aria-label="Mobile" className="container-luxe flex flex-1 flex-col justify-center gap-2">
+            <nav
+              aria-label="Mobile"
+              className="container-luxe flex flex-1 flex-col justify-center gap-2"
+            >
               {navLinks.map((l, i) => (
                 <div key={l.href} className="overflow-hidden">
                   <motion.a
@@ -115,12 +131,31 @@ export function SiteHeader() {
               exit={{ opacity: 0 }}
               className="container-luxe flex items-center justify-between border-t border-white/10 py-8"
             >
-              <a href={whatsappLink()} target="_blank" rel="noopener" className="bg-accent px-6 py-4 text-xs font-semibold tracking-[0.22em] text-night">
-                BOOK ON WHATSAPP
-              </a>
+              <BookButton
+                onBeforeOpen={() => toggle(false)}
+                className="bg-accent px-6 py-4 text-xs font-semibold tracking-[0.22em] text-night"
+              >
+                BOOK NOW
+              </BookButton>
               <div className="flex gap-2">
-                <a href={business.instagram} target="_blank" rel="noopener" aria-label="Instagram" className="grid size-11 place-items-center"><InstagramIcon className="size-5" /></a>
-                <a href={business.tiktok} target="_blank" rel="noopener" aria-label="TikTok" className="grid size-11 place-items-center"><TikTokIcon className="size-5" /></a>
+                <a
+                  href={business.instagram}
+                  target="_blank"
+                  rel="noopener"
+                  aria-label="Instagram"
+                  className="grid size-11 place-items-center"
+                >
+                  <InstagramIcon className="size-5" />
+                </a>
+                <a
+                  href={business.tiktok}
+                  target="_blank"
+                  rel="noopener"
+                  aria-label="TikTok"
+                  className="grid size-11 place-items-center"
+                >
+                  <TikTokIcon className="size-5" />
+                </a>
               </div>
             </motion.div>
           </motion.div>

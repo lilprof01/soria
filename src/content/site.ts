@@ -66,7 +66,7 @@ export const business = {
   /** Canonical origin. soria.com.ng 308-redirects here. */
   url: "https://www.soria.com.ng",
   shortName: "Soria",
-  owner: "Ibuoye Omoseeke Omowumi",
+  owner: "Ibuoye Omoseeke Omowunmi",
   ownerAlias: "Soria",
   description:
     "Soria Beauty Studio is a one-stop beauty studio in Sango Ota for lash extensions, brows, semi-permanent brows, nails, hair and pedicure, plus hands-on beauty training.",
@@ -101,7 +101,7 @@ export const business = {
 export const payment = {
   bankName: "TAJ Bank",
   accountNumber: "0008076521",
-  accountName: "OMOSEEKE OMOWUMI IBUOYE",
+  accountName: "OMOSEEKE OMOWUNMI IBUOYE",
 };
 
 /** Booking engine settings. Start times are on the hour only. */
@@ -428,7 +428,7 @@ export const gallery: GalleryImage[] = [
 export const story = {
   heading: "The hands behind the detail.",
   paragraphs: [
-    "Soria Beauty Studio is the work of Ibuoye Omoseeke Omowumi, known to her clients simply as Soria. What started with lashes has grown into a one-stop studio for the details that make you feel put together.",
+    "Soria Beauty Studio is the work of Ibuoye Omoseeke Omowunmi, known to her clients simply as Soria. What started with lashes has grown into a one-stop studio for the details that make you feel put together.",
     "Every appointment starts with a conversation about the look you want, then gets the time and precision it deserves. No rushing, no copy-paste sets, just beauty that suits you.",
   ],
   images: ["/images/stock/makeup-b.jpg", "/images/stock/lash-b.jpg"],

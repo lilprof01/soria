@@ -3,21 +3,24 @@
 import { AnimatePresence, motion, useMotionValueEvent, useScroll } from "motion/react";
 import { useState } from "react";
 import { WhatsAppIcon } from "@/components/icons";
+import { useBooking } from "@/components/booking/booking-provider";
 import { whatsappLink } from "@/lib/utils";
 
 export function FloatingWhatsApp() {
   const { scrollY } = useScroll();
   const [show, setShow] = useState(false);
   useMotionValueEvent(scrollY, "change", (y) => setShow(y > 500));
+  // The selection bar takes the bottom of the screen while services are picked.
+  const { selected } = useBooking();
 
   return (
     <AnimatePresence>
-      {show && (
+      {show && selected.length === 0 && (
         <motion.a
           href={whatsappLink()}
           target="_blank"
           rel="noopener"
-          aria-label="Book on WhatsApp"
+          aria-label="Chat on WhatsApp"
           initial={{ opacity: 0, scale: 0.6, y: 20 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.6, y: 20 }}

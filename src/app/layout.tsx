@@ -8,19 +8,37 @@ const italiana = Italiana({ variable: "--font-italiana", subsets: ["latin"], wei
 const jost = Jost({ variable: "--font-jost", subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://soria.com.ng"),
+  metadataBase: new URL(business.url),
   title: {
-    default: `${business.name} | Lashes, Brows, Nails & Hair in Sango Ota`,
+    default: `${business.name} | Lash Extensions, Brows, Nails & Hair in Sango Ota`,
     template: `%s | ${business.name}`,
   },
-  description: business.description,
+  description:
+    "Lash extensions, brows, semi-permanent brows, nails, hair and pedicure in Sango Ota, Ogun State. Fixed prices from ₦7,000, open daily 8am–8pm. Book online in minutes.",
+  applicationName: business.name,
+  keywords: [
+    "lash extensions Sango Ota",
+    "lash tech Sango Ota",
+    "lash tech Ota",
+    "brows Sango Ota",
+    "microblading Ota",
+    "ombré brows Ogun State",
+    "nails Sango Ota",
+    "pedicure Ota",
+    "beauty studio Sango Ota",
+    "beauty training Ogun State",
+  ],
+  alternates: { canonical: "/" },
   openGraph: {
-    title: business.name,
+    title: `${business.name} | Lash extensions & brows in Sango Ota`,
     description: business.description,
+    url: "/",
+    siteName: business.name,
     locale: "en_NG",
     type: "website",
-    images: ["/images/stock/hero-a.jpg"],
   },
+  twitter: { card: "summary_large_image" },
+  category: "beauty",
 };
 
 export const viewport: Viewport = {

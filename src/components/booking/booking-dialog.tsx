@@ -1,0 +1,479 @@
+"use client";
+
+import { Dialog } from "radix-ui";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useLenis } from "lenis/react";
+import { Check, ChevronDown, Copy, Landmark, Plus, X } from "lucide-react";
+import { WhatsAppIcon } from "@/components/icons";
+import { useBooking } from "@/components/booking/booking-provider";
+import { booking, payment, priceCategoryLabels, type PriceCategory } from "@/content/site";
+import {
+  bookableDates,
+  bookableItems,
+  bookingWhatsappLink,
+  dateParts,
+  hourLabel,
+  isSlotOpen,
+  itemPriceLabel,
+  itemsFromIds,
+  longDate,
+  proofWhatsappLink,
+  quote,
+  slotHours,
+} from "@/lib/booking";
+import { cn, formatNaira } from "@/lib/utils";
+
+const pickerCategories = (Object.keys(priceCategoryLabels) as PriceCategory[]).filter((c) =>
+  bookableItems.some((p) => p.category === c),
+);
+
+const label = "text-[11px] font-medium tracking-[0.24em] text-accent-ink uppercase";
+
+type Props = {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  initialCategory?: PriceCategory;
+};
+
+export function BookingDialog({ open, onOpenChange, initialCategory }: Props) {
+  const lenis = useLenis();
+
+  useEffect(() => {
+    if (!open) return;
+    lenis?.stop();
+    return () => lenis?.start();
+  }, [open, lenis]);
+
+  return (
+    <Dialog.Root open={open} onOpenChange={onOpenChange}>
+      <Dialog.Portal>
+        <Dialog.Overlay className="fixed inset-0 z-[60] bg-night/70 backdrop-blur-sm data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0" />
+        <Dialog.Content
+          aria-describedby={undefined}
+          className="fixed inset-x-0 bottom-0 z-[61] flex max-h-[94dvh] flex-col bg-bg text-ink shadow-[0_-20px_60px_rgba(0,0,0,0.3)] duration-500 data-[state=closed]:animate-out data-[state=closed]:slide-out-to-bottom data-[state=open]:animate-in data-[state=open]:slide-in-from-bottom sm:inset-x-auto sm:bottom-auto sm:left-1/2 sm:top-1/2 sm:max-h-[90dvh] sm:w-[min(680px,calc(100vw-48px))] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:border sm:border-line sm:data-[state=closed]:slide-out-to-bottom-8 sm:data-[state=open]:slide-in-from-bottom-8"
+        >
+          {open && (
+            <BookingFlow initialCategory={initialCategory} onClose={() => onOpenChange(false)} />
+          )}
+        </Dialog.Content>
+      </Dialog.Portal>
+    </Dialog.Root>
+  );
+}
+
+function BookingFlow({
+  initialCategory,
+  onClose,
+}: {
+  initialCategory?: PriceCategory;
+  onClose: () => void;
+}) {
+  const { selected, toggle, remove, clear } = useBooking();
+  const items = itemsFromIds(selected);
+  const q = quote(items);
+  const dates = useMemo(() => bookableDates(), []);
+
+  const [pickerOpen, setPickerOpen] = useState(selected.length === 0 || Boolean(initialCategory));
+  const [category, setCategory] = useState<PriceCategory>(initialCategory ?? pickerCategories[0]);
+  const [dateKey, setDateKey] = useState<string | null>(null);
+  const [hour, setHour] = useState<number | null>(null);
+  const [name, setName] = useState("");
+  const [note, setNote] = useState("");
+  const [sent, setSent] = useState(false);
+  const bodyRef = useRef<HTMLDivElement>(null);
+
+  // Each view (form / deposit) starts at the top.
+  useEffect(() => {
+    bodyRef.current?.scrollTo({ top: 0 });
+  }, [sent]);
+
+  const slotOk = dateKey !== null && hour !== null && isSlotOpen(dateKey, hour);
+  const ready = items.length > 0 && slotOk && name.trim().length > 1;
+  const missing = [
+    items.length === 0 && "a service",
+    dateKey === null && "a date",
+    (hour === null || !slotOk) && "a time",
+    name.trim().length < 2 && "your name",
+  ].filter(Boolean) as string[];
+
+  const details = ready ? { items, dateKey: dateKey!, hour: hour!, name, note } : null;
+  const from = q.isMinimum ? "from " : "";
+
+  const finish = () => {
+    clear();
+    onClose();
+  };
+
+  return (
+    <>
+      <header className="flex items-start justify-between gap-6 border-b border-line px-5 py-5 sm:px-8 sm:py-6">
+        <div className="flex flex-col gap-1">
+          <span className={label}>{sent ? "Almost done" : "Booking"}</span>
+          <Dialog.Title className="font-display text-[30px] leading-none sm:text-[36px]">
+            {sent ? "Lock in your slot." : "Book your appointment."}
+          </Dialog.Title>
+        </div>
+        <Dialog.Close
+          aria-label="Close booking"
+          className="grid size-10 shrink-0 place-items-center rounded-full border border-line transition-colors hover:border-accent hover:bg-accent hover:text-on-accent"
+        >
+          <X className="size-4" />
+        </Dialog.Close>
+      </header>
+
+      <div ref={bodyRef} data-lenis-prevent className="flex-1 overflow-y-auto overscroll-contain">
+        {sent && details ? (
+          <DepositPanel
+            details={details}
+            depositLabel={q.hasPrice ? `${from}${formatNaira(q.depositKobo)}` : null}
+          />
+        ) : (
+          <div className="flex flex-col gap-9 px-5 py-7 sm:px-8">
+            {/* Services */}
+            <section className="flex flex-col gap-4">
+              <h3 className={label}>1 · Services</h3>
+              {items.length > 0 && (
+                <ul className="flex flex-col border-t border-line">
+                  {items.map((p) => (
+                    <li key={p.id} className="flex items-center gap-3 border-b border-line py-3">
+                      <span className="flex-1 text-[15px]">{p.name}</span>
+                      <span className="text-[14px] text-muted">{itemPriceLabel(p)}</span>
+                      <button
+                        type="button"
+                        onClick={() => remove(p.id)}
+                        aria-label={`Remove ${p.name}`}
+                        className="grid size-8 place-items-center rounded-full text-muted transition-colors hover:bg-surface hover:text-ink"
+                      >
+                        <X className="size-4" />
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              <button
+                type="button"
+                onClick={() => setPickerOpen((v) => !v)}
+                aria-expanded={pickerOpen}
+                className="inline-flex items-center gap-2 self-start text-[13px] font-medium tracking-[0.12em] text-accent-ink"
+              >
+                {items.length ? "Add or change services" : "Choose your services"}
+                <ChevronDown
+                  className={cn("size-4 transition-transform", pickerOpen && "rotate-180")}
+                />
+              </button>
+              {pickerOpen && (
+                <div className="flex flex-col gap-3 border border-line bg-surface/60 p-3 sm:p-4">
+                  <div
+                    role="tablist"
+                    aria-label="Service groups"
+                    className="flex flex-wrap gap-1.5"
+                  >
+                    {pickerCategories.map((c) => (
+                      <button
+                        key={c}
+                        type="button"
+                        role="tab"
+                        aria-selected={category === c}
+                        onClick={() => setCategory(c)}
+                        className={cn(
+                          "h-9 border px-3 text-[11px] font-medium tracking-[0.16em] uppercase transition-colors",
+                          category === c
+                            ? "border-accent bg-accent text-on-accent"
+                            : "border-line hover:border-accent",
+                        )}
+                      >
+                        {priceCategoryLabels[c]}
+                      </button>
+                    ))}
+                  </div>
+                  <ul className="flex flex-col">
+                    {bookableItems
+                      .filter((p) => p.category === category)
+                      .map((p) => {
+                        const on = selected.includes(p.id);
+                        return (
+                          <li key={p.id}>
+                            <button
+                              type="button"
+                              onClick={() => toggle(p.id)}
+                              aria-pressed={on}
+                              className="flex w-full items-center gap-3 border-b border-line/70 py-3 text-left last:border-b-0"
+                            >
+                              <span
+                                className={cn(
+                                  "grid size-6 shrink-0 place-items-center border transition-colors",
+                                  on ? "border-accent bg-accent text-on-accent" : "border-ink/25",
+                                )}
+                              >
+                                {on ? (
+                                  <Check className="size-3.5" />
+                                ) : (
+                                  <Plus className="size-3.5 text-muted" />
+                                )}
+                              </span>
+                              <span className="flex-1 text-[15px]">{p.name}</span>
+                              <span className="text-[13px] text-muted">{itemPriceLabel(p)}</span>
+                            </button>
+                          </li>
+                        );
+                      })}
+                  </ul>
+                </div>
+              )}
+            </section>
+
+            {/* Date */}
+            <section className="flex flex-col gap-4">
+              <h3 className={label}>2 · Date</h3>
+              <div className="-mx-5 flex snap-x gap-2 overflow-x-auto px-5 pb-1 sm:-mx-8 sm:px-8">
+                {dates.map((d) => {
+                  const p = dateParts(d);
+                  const on = d === dateKey;
+                  return (
+                    <button
+                      key={d}
+                      type="button"
+                      onClick={() => setDateKey(d)}
+                      aria-pressed={on}
+                      aria-label={longDate(d)}
+                      className={cn(
+                        "flex w-[68px] shrink-0 snap-start flex-col items-center gap-0.5 border py-3 transition-colors",
+                        on
+                          ? "border-accent bg-accent text-on-accent"
+                          : "border-line hover:border-accent",
+                      )}
+                    >
+                      <span className="text-[11px] tracking-[0.14em] uppercase">{p.weekday}</span>
+                      <span className="font-display text-[26px] leading-none">{p.day}</span>
+                      <span className={cn("text-[11px]", on ? "text-on-accent/80" : "text-muted")}>
+                        {p.month}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </section>
+
+            {/* Time */}
+            <section className="flex flex-col gap-4">
+              <h3 className={label}>3 · Time</h3>
+              {dateKey === null ? (
+                <p className="text-[14px] text-muted">Pick a date to see times.</p>
+              ) : (
+                <div className="grid grid-cols-4 gap-2 sm:grid-cols-6">
+                  {slotHours.map((h) => {
+                    const openSlot = isSlotOpen(dateKey, h);
+                    const on = h === hour && openSlot;
+                    return (
+                      <button
+                        key={h}
+                        type="button"
+                        disabled={!openSlot}
+                        onClick={() => setHour(h)}
+                        aria-pressed={on}
+                        className={cn(
+                          "h-12 border text-[14px] font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-35 disabled:line-through",
+                          on
+                            ? "border-accent bg-accent text-on-accent"
+                            : "border-line enabled:hover:border-accent",
+                        )}
+                      >
+                        {hourLabel(h)}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+              <p className="text-[13px] text-muted">
+                Open daily {hourLabel(booking.firstHour)} – 8pm. Times are a request until the
+                studio confirms.
+              </p>
+            </section>
+
+            {/* Details */}
+            <section className="flex flex-col gap-4">
+              <h3 className={label}>4 · Your details</h3>
+              <label className="flex flex-col gap-2">
+                <span className="text-[14px]">Your name</span>
+                <input
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  autoComplete="name"
+                  maxLength={60}
+                  className="h-12 border border-line bg-bg px-4 text-[16px] outline-none transition-colors focus:border-accent"
+                />
+              </label>
+              <label className="flex flex-col gap-2">
+                <span className="text-[14px]">
+                  Anything we should know? <span className="text-muted">(optional)</span>
+                </span>
+                <textarea
+                  value={note}
+                  onChange={(e) => setNote(e.target.value)}
+                  rows={3}
+                  maxLength={400}
+                  placeholder="e.g. a lash style you saw, or a refill"
+                  className="resize-none border border-line bg-bg px-4 py-3 text-[16px] outline-none transition-colors placeholder:text-muted/70 focus:border-accent"
+                />
+              </label>
+            </section>
+          </div>
+        )}
+      </div>
+
+      <footer className="border-t border-line bg-surface/70 px-5 py-4 sm:px-8 sm:py-5">
+        {sent ? (
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+            <button
+              type="button"
+              onClick={finish}
+              className="inline-flex h-14 items-center justify-center bg-ink sm:order-2 text-[12px] font-semibold tracking-[0.22em] text-bg transition-colors hover:bg-accent hover:text-on-accent"
+            >
+              DONE
+            </button>
+            <button
+              type="button"
+              onClick={() => setSent(false)}
+              className="inline-flex h-14 items-center justify-center border border-ink/20 text-[12px] font-medium tracking-[0.2em] transition-colors hover:border-accent"
+            >
+              EDIT BOOKING
+            </button>
+          </div>
+        ) : (
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-6">
+            <div className="flex flex-1 flex-col text-[14px] leading-snug">
+              {q.hasPrice ? (
+                <>
+                  <span>
+                    Total{" "}
+                    <strong className="font-medium">
+                      {from}
+                      {formatNaira(q.totalKobo)}
+                    </strong>
+                  </span>
+                  <span className="text-muted">
+                    {booking.depositPercent}% deposit {from}
+                    {formatNaira(q.depositKobo)}
+                  </span>
+                </>
+              ) : (
+                <span className="text-muted">
+                  {booking.depositPercent}% deposit locks in your booking.
+                </span>
+              )}
+            </div>
+            {details ? (
+              <a
+                href={bookingWhatsappLink(details)}
+                target="_blank"
+                rel="noopener"
+                onClick={() => setSent(true)}
+                className="inline-flex h-14 items-center justify-center gap-3 bg-accent px-8 text-[12px] font-semibold tracking-[0.22em] text-on-accent transition-colors duration-300 hover:bg-ink hover:text-bg"
+              >
+                <WhatsAppIcon className="size-5" /> BOOK NOW
+              </a>
+            ) : (
+              <div className="flex flex-col items-stretch gap-1.5 sm:items-end">
+                <button
+                  type="button"
+                  disabled
+                  className="inline-flex h-14 items-center justify-center gap-3 bg-ink/10 px-8 text-[12px] font-semibold tracking-[0.22em] text-muted"
+                >
+                  <WhatsAppIcon className="size-5" /> BOOK NOW
+                </button>
+                <span className="text-center text-[12px] text-muted sm:text-right">
+                  Add {missing.join(", ")}
+                </span>
+              </div>
+            )}
+          </div>
+        )}
+      </footer>
+    </>
+  );
+}
+
+function DepositPanel({
+  details,
+  depositLabel,
+}: {
+  details: { dateKey: string; hour: number; name: string };
+  depositLabel: string | null;
+}) {
+  return (
+    <div className="flex flex-col gap-6 px-5 py-7 sm:px-8">
+      <p className="text-[15px] leading-relaxed text-muted">
+        Your booking request for{" "}
+        <strong className="font-medium text-ink">{longDate(details.dateKey)}</strong> at{" "}
+        <strong className="font-medium text-ink">{hourLabel(details.hour)}</strong> is ready in
+        WhatsApp. Send that message, then pay the deposit below.
+      </p>
+
+      <div
+        role="status"
+        className="grain relative flex flex-col gap-5 bg-night p-6 text-cream sm:p-7"
+      >
+        <div className="flex items-center gap-3">
+          <Landmark className="size-5 text-accent" aria-hidden />
+          <span className="text-[12px] font-medium tracking-[0.25em] text-accent">
+            PAY {booking.depositPercent}% DEPOSIT
+          </span>
+        </div>
+        {depositLabel && <p className="font-display text-[40px] leading-none">{depositLabel}</p>}
+        <dl className="flex flex-col divide-y divide-white/10 border-t border-white/15">
+          <Detail term="Bank" value={payment.bankName} />
+          <Detail term="Account number" value={payment.accountNumber} copy />
+          <Detail term="Account name" value={payment.accountName} />
+        </dl>
+      </div>
+
+      <div className="flex flex-col gap-3 border border-accent/50 bg-surface p-5">
+        <p className="text-[15px] leading-relaxed">
+          <strong className="font-medium">Send your proof of payment to Soria on WhatsApp.</strong>{" "}
+          Your booking is confirmed only after she receives it and replies.
+        </p>
+        <a
+          href={proofWhatsappLink(details)}
+          target="_blank"
+          rel="noopener"
+          className="inline-flex h-12 items-center justify-center gap-3 self-start bg-accent px-6 text-[12px] font-semibold tracking-[0.2em] text-on-accent transition-colors hover:bg-ink hover:text-bg"
+        >
+          <WhatsAppIcon className="size-4" /> SEND PROOF OF PAYMENT
+        </a>
+      </div>
+    </div>
+  );
+}
+
+function Detail({ term, value, copy }: { term: string; value: string; copy?: boolean }) {
+  const [copied, setCopied] = useState(false);
+  const onCopy = async () => {
+    try {
+      await navigator.clipboard.writeText(value);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1800);
+    } catch {
+      /* clipboard blocked: the number is still visible to copy by hand */
+    }
+  };
+  return (
+    <div className="flex min-h-14 items-center justify-between gap-4 py-3">
+      <dt className="shrink-0 text-[11px] tracking-[0.2em] text-cream/60 uppercase">{term}</dt>
+      <dd className="flex min-w-0 items-center justify-end gap-2.5 text-right text-[14px] leading-snug font-medium tracking-[0.03em]">
+        <span className={copy ? "text-[16px] tracking-[0.1em] tabular-nums" : undefined}>
+          {value}
+        </span>
+        {copy && (
+          <button
+            type="button"
+            onClick={onCopy}
+            aria-label={copied ? "Copied" : `Copy ${term.toLowerCase()}`}
+            className="grid size-8 shrink-0 place-items-center rounded-full border border-white/20 transition-colors hover:border-accent hover:text-accent"
+          >
+            {copied ? <Check className="size-3.5" /> : <Copy className="size-3.5" />}
+          </button>
+        )}
+      </dd>
+    </div>
+  );
+}

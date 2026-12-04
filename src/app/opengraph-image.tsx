@@ -1,0 +1,51 @@
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
+import { ImageResponse } from "next/og";
+import { business } from "@/content/site";
+
+export const alt = `${business.name}: lash extensions, brows, nails and hair in Sango Ota`;
+export const size = { width: 1200, height: 630 };
+export const contentType = "image/png";
+
+export default async function Image() {
+  const italiana = await readFile(join(process.cwd(), "src/assets/fonts/Italiana-Regular.ttf"));
+
+  return new ImageResponse(
+    <div
+      style={{
+        width: "100%",
+        height: "100%",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "space-between",
+        padding: "0 96px",
+        background: "radial-gradient(circle at 78% 40%, #5b2d86 0%, #2a1838 38%, #150f1a 72%)",
+        color: "#f3edf7",
+        fontFamily: "Italiana",
+      }}
+    >
+      <div style={{ display: "flex", flexDirection: "column" }}>
+        <div style={{ fontSize: 150, letterSpacing: "0.3em", lineHeight: 1 }}>SORIA</div>
+        <div style={{ marginTop: 18, fontSize: 30, letterSpacing: "0.5em", color: "#cdb0ea" }}>
+          BEAUTY STUDIO
+        </div>
+        <div style={{ marginTop: 44, width: 96, height: 2, background: "#b48ddb" }} />
+        <div style={{ marginTop: 40, fontSize: 38 }}>Lash extensions · Brows · Nails · Hair</div>
+        <div style={{ marginTop: 14, fontSize: 30, color: "#cdb0ea" }}>
+          Sango Ota, Ogun State · Open daily 8am – 8pm
+        </div>
+      </div>
+      <svg width="260" height="260" viewBox="0 0 64 64">
+        <g fill="none" stroke="#e4d2f5" strokeWidth="2.4" strokeLinecap="round">
+          <path d="M10 28c6 10 14 14 22 14s16-4 22-14" />
+          <path d="M16 36l-5 8" />
+          <path d="M24 40l-3 9" />
+          <path d="M32 42v9" />
+          <path d="M40 40l3 9" />
+          <path d="M48 36l5 8" />
+        </g>
+      </svg>
+    </div>,
+    { ...size, fonts: [{ name: "Italiana", data: italiana, style: "normal", weight: 400 }] },
+  );
+}

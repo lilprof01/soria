@@ -13,30 +13,14 @@ import { SiteHeader } from "@/components/site/site-header";
 import { Story } from "@/components/site/story";
 import { Training } from "@/components/site/training";
 import { Visit } from "@/components/site/visit";
-import { business } from "@/content/site";
+import { homeJsonLd } from "@/lib/structured-data";
 
-const jsonLd = {
-  "@context": "https://schema.org",
-  "@type": "BeautySalon",
-  name: business.name,
-  description: business.description,
-  url: "https://soria.com.ng",
-  telephone: business.phoneE164,
-  image: "https://soria.com.ng/images/stock/hero-a.jpg",
-  address: {
-    "@type": "PostalAddress",
-    streetAddress: business.addressLines[0],
-    addressLocality: "Sango Ota",
-    addressRegion: "Ogun State",
-    addressCountry: "NG",
-  },
-  sameAs: [business.instagram, business.tiktok],
-};
+const jsonLd = JSON.stringify(homeJsonLd()).replace(/</g, "\\u003c");
 
 export default function Home() {
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd }} />
       <SiteHeader />
       <main>
         <Hero />

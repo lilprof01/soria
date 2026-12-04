@@ -20,7 +20,3 @@ export function whatsappLink(message?: string) {
   const text = message ?? `Hi Soria, I'd like to book an appointment.`;
   return `https://wa.me/${business.whatsapp}?text=${encodeURIComponent(text)}`;
 }
-
-export function bookingMessage(service: string) {
-  return whatsappLink(`Hi Soria, I'd like to book ${service}. What times do you have available?`);
-}
