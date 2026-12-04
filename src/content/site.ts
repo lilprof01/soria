@@ -63,8 +63,10 @@ export type OpeningHours = { days: string; hours: string };
 
 export const business = {
   name: "Soria Beauty Studio",
+  /** Canonical origin. soria.com.ng 308-redirects here. */
+  url: "https://www.soria.com.ng",
   shortName: "Soria",
-  owner: "Ibuoye Omoseke Omowumi",
+  owner: "Ibuoye Omoseeke Omowumi",
   ownerAlias: "Soria",
   description:
     "Soria Beauty Studio is a one-stop beauty studio in Sango Ota for lash extensions, brows, semi-permanent brows, nails, hair and pedicure, plus hands-on beauty training.",
@@ -72,18 +74,44 @@ export const business = {
   phoneE164: "+2348107597790",
   whatsapp: "2348107597790",
   /** null hides the email everywhere until she has a real address. */
-  email: null as string | null,
+  email: "ibuoyeomoseekeomowunmi@gmail.com" as string | null,
   instagram: "https://www.instagram.com/sorialash_and_browslounge/",
   instagramHandle: "@sorialash_and_browslounge",
   tiktok: "https://www.tiktok.com/@lashtechinsangoota_soria",
   tiktokHandle: "@lashtechinsangoota_soria",
-  addressLines: ["Fatgbems Filling Station, Ijoko Road", "Sango Ota, Ogun State", "First filling station after Sango under-bridge, Jamodam"],
+  addressLines: [
+    "Fatgbems Filling Station, Ijoko Road",
+    "Sango Ota, Ogun State",
+    "First filling station after Sango under-bridge, Jamodam",
+  ],
   mapQuery: "Fatgbems Filling Station, Ijoko Road, Sango Ota, Ogun State",
-  hours: [
-    { days: "Monday – Sunday", hours: "8:00am – 8:00pm" },
-  ] satisfies OpeningHours[],
+  /** Exact studio pin from her Google Maps share link. */
+  geo: { lat: 6.712652, lng: 3.246299 },
+  mapUrl: "https://maps.app.goo.gl/HEEGUxsFKVaZvPUW6",
+  hours: [{ days: "Monday – Sunday", hours: "8:00am – 8:00pm" }] satisfies OpeningHours[],
   tiktokLikes: "64K+",
   tagline: "Look good · Feel good · Be you",
+  /** Opening time and closing time, 24h, every day. */
+  opens: "08:00",
+  closes: "20:00",
+  areaServed: ["Sango Ota", "Ota", "Ijoko", "Agbado", "Ifo", "Ogun State"],
+};
+
+/** Where the 50% booking deposit is paid until online payment is added. */
+export const payment = {
+  bankName: "TAJ Bank",
+  accountNumber: "0008076521",
+  accountName: "OMOSEEKE OMOWUMI IBUOYE",
+};
+
+/** Booking engine settings. Start times are on the hour only. */
+export const booking = {
+  firstHour: 8,
+  /** Last bookable start time (7pm), so appointments finish by 8pm closing. */
+  lastHour: 19,
+  daysAhead: 30,
+  timeZone: "Africa/Lagos",
+  depositPercent: 50,
 };
 
 export const categoryLabels: Record<ServiceCategory, string> = {
@@ -146,7 +174,8 @@ export const services: Service[] = [
     category: "lashes",
     name: "Strip lashes",
     tagline: "Everyday · Occasion · Bridal",
-    description: "Quick, flawless strip lash application for an event, a shoot or simply a good day.",
+    description:
+      "Quick, flawless strip lash application for an event, a shoot or simply a good day.",
     priceFromKobo: 0,
     showPrice: false,
     durationMins: 20,
@@ -174,7 +203,8 @@ export const services: Service[] = [
     category: "hair",
     name: "Hair",
     tagline: "Installation · Revamp · Braids",
-    description: "Wig installs, revamps and braids, finished neatly so your hair matches the rest of the look.",
+    description:
+      "Wig installs, revamps and braids, finished neatly so your hair matches the rest of the look.",
     priceFromKobo: 1_000_000,
     showPrice: true,
     durationMins: 180,
@@ -188,7 +218,8 @@ export const services: Service[] = [
     category: "pedicure",
     name: "Pedicure",
     tagline: "Women · Men",
-    description: "A proper reset for tired feet: soak, scrub, shape and polish, finished with care.",
+    description:
+      "A proper reset for tired feet: soak, scrub, shape and polish, finished with care.",
     priceFromKobo: 1_000_000,
     showPrice: true,
     durationMins: 60,
@@ -236,6 +267,7 @@ export const priceList: PriceItem[] = [
   price("lashes", "Customized set", 40000),
   price("lashes", "Wispy", 5000),
   price("lashes", "Full wispy", 7000),
+  { ...price("lashes", "Strip lashes", 0), showPrice: false },
   price("brows", "Ombré brows", 35000),
   price("brows", "Microblading", 35000),
   price("brows", "Combination", 40000, "fixed", "Ombré + microblading"),
@@ -265,9 +297,8 @@ export const priceList: PriceItem[] = [
 ];
 
 export const policies = {
-  depositKobo: 500_000,
   items: [
-    { title: "₦5,000 deposit", body: "Required to secure your appointment." },
+    { title: "50% deposit", body: "Pay half upfront to lock in your appointment." },
     { title: "Fixed prices", body: "Our prices are non-negotiable." },
     { title: "Refill in 2–3 weeks", body: "Recommended to keep lashes full." },
     { title: "Lash fall-off cover", body: "Excessive fall-off within 3 days? We fix it free." },
@@ -358,13 +389,38 @@ export const reviews: Review[] = [
 ];
 
 export const gallery: GalleryImage[] = [
-  { id: "g1", src: "/images/stock/lash-c.jpg", alt: "Lash extension application close-up", label: "Lashes" },
-  { id: "g2", src: "/images/stock/hero-b.jpg", alt: "Glowing portrait with defined lashes", label: "Glam" },
-  { id: "g3", src: "/images/stock/brow-b.jpg", alt: "Side profile with sculpted brows", label: "Brows" },
+  {
+    id: "g1",
+    src: "/images/stock/lash-c.jpg",
+    alt: "Lash extension application close-up",
+    label: "Lashes",
+  },
+  {
+    id: "g2",
+    src: "/images/stock/hero-b.jpg",
+    alt: "Glowing portrait with defined lashes",
+    label: "Glam",
+  },
+  {
+    id: "g3",
+    src: "/images/stock/brow-b.jpg",
+    alt: "Side profile with sculpted brows",
+    label: "Brows",
+  },
   { id: "g4", src: "/images/stock/nail-a.jpg", alt: "Manicure in progress", label: "Nails" },
-  { id: "g5", src: "/images/stock/eye-b.jpg", alt: "Closed eye with full lash set", label: "Lashes" },
+  {
+    id: "g5",
+    src: "/images/stock/eye-b.jpg",
+    alt: "Closed eye with full lash set",
+    label: "Lashes",
+  },
   { id: "g6", src: "/images/stock/hair-a.jpg", alt: "Textured braids detail", label: "Hair" },
-  { id: "g7", src: "/images/stock/makeup-a.jpg", alt: "Model during a beauty session", label: "Studio" },
+  {
+    id: "g7",
+    src: "/images/stock/makeup-a.jpg",
+    alt: "Model during a beauty session",
+    label: "Studio",
+  },
   { id: "g8", src: "/images/stock/pedi-b.jpg", alt: "Pedicure polish detail", label: "Pedicure" },
   { id: "g9", src: "/images/stock/hero-c.jpg", alt: "Portrait with natural brows", label: "Brows" },
 ];
@@ -372,7 +428,7 @@ export const gallery: GalleryImage[] = [
 export const story = {
   heading: "The hands behind the detail.",
   paragraphs: [
-    "Soria Beauty Studio is the work of Ibuoye Omoseke Omowumi, known to her clients simply as Soria. What started with lashes has grown into a one-stop studio for the details that make you feel put together.",
+    "Soria Beauty Studio is the work of Ibuoye Omoseeke Omowumi, known to her clients simply as Soria. What started with lashes has grown into a one-stop studio for the details that make you feel put together.",
     "Every appointment starts with a conversation about the look you want, then gets the time and precision it deserves. No rushing, no copy-paste sets, just beauty that suits you.",
   ],
   images: ["/images/stock/makeup-b.jpg", "/images/stock/lash-b.jpg"],
@@ -400,11 +456,23 @@ export const experienceSteps = [
 export const faqs = [
   {
     q: "How do I book an appointment?",
-    a: "Tap any Book button to send your request on WhatsApp with your service and preferred time. Your slot is confirmed once the studio replies.",
+    a: "Pick your services on the site, choose a date and an hourly time between 8am and 7pm, then tap Book now. Your request opens in WhatsApp with every detail filled in. Pay the 50% deposit and send proof of payment on WhatsApp, and your slot is confirmed once the studio replies.",
   },
   {
     q: "Do I need to pay a deposit?",
-    a: "Yes. A ₦5,000 deposit secures your appointment. The studio will share payment details when your booking is confirmed. Our prices are fixed and non-negotiable.",
+    a: "Yes. A deposit of 50% of your service price locks in your appointment. Pay it to TAJ Bank, account 0008076521, then send proof of payment to the studio on WhatsApp. Our prices are fixed and non-negotiable.",
+  },
+  {
+    q: "Where is Soria Beauty Studio?",
+    a: "Soria Beauty Studio is at Fatgbems Filling Station, Ijoko Road, Sango Ota, Ogun State: the first filling station after the Sango under-bridge, Jamodam. We serve clients from Sango Ota, Ota, Ijoko, Agbado and Ifo.",
+  },
+  {
+    q: "What are your opening hours?",
+    a: "We are open every day, Monday to Sunday, from 8am to 8pm. All visits are by appointment.",
+  },
+  {
+    q: "How much are lash extensions in Sango Ota at Soria?",
+    a: "Lash extensions at Soria Beauty Studio start at ₦14,000 for a classic set. A hybrid set is ₦17,000, a wet set ₦18,000, a full hybrid set ₦20,000, a volume set ₦25,000 and a customized set ₦40,000.",
   },
   {
     q: "How long do lash extensions last?",
