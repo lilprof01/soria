@@ -32,9 +32,9 @@ export function Hero() {
               initial={{ scaleX: 0 }}
               animate={{ scaleX: 1 }}
               transition={{ duration: 1.2, ease, delay: 0.3 }}
-              className="h-px w-12 origin-left bg-gold"
+              className="h-px w-12 origin-left bg-accent"
             />
-            <span className="eyebrow">Sango Ota · Beauty Studio</span>
+            <span className="eyebrow">{business.tagline}</span>
           </motion.div>
 
           <h1 className="font-display text-[clamp(3rem,6.2vw,6.25rem)] leading-[0.95] tracking-[-0.01em]">
@@ -43,7 +43,7 @@ export function Hero() {
               immediate
               delay={0.35}
               stagger={0.08}
-              wordClassName={(w) => (w === "soft" || w === "glam" ? "text-gold-ink" : undefined)}
+              wordClassName={(w) => (w === "soft" || w === "glam" ? "text-accent-ink" : undefined)}
             />
           </h1>
 
@@ -67,14 +67,14 @@ export function Hero() {
               href={whatsappLink()}
               target="_blank"
               rel="noopener"
-              className="group inline-flex h-14 items-center gap-3 bg-gold px-8 text-[12px] font-semibold tracking-[0.22em] text-on-gold transition-colors duration-300 hover:bg-ink hover:text-bg"
+              className="group inline-flex h-14 items-center gap-3 bg-accent px-8 text-[12px] font-semibold tracking-[0.22em] text-on-accent transition-colors duration-300 hover:bg-ink hover:text-bg"
             >
               BOOK AN APPOINTMENT
               <ArrowUpRight className="size-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
             </a>
             <a
               href="#prices"
-              className="inline-flex h-14 items-center border border-ink/25 px-8 text-[12px] font-medium tracking-[0.22em] transition-colors duration-300 hover:border-gold hover:text-gold-ink"
+              className="inline-flex h-14 items-center border border-ink/25 px-8 text-[12px] font-medium tracking-[0.22em] transition-colors duration-300 hover:border-accent hover:text-accent-ink"
             >
               PRICE LIST
             </a>
@@ -134,7 +134,7 @@ export function Hero() {
             className="absolute bottom-6 left-6 right-6 flex items-end justify-between gap-4 text-cream sm:left-8 sm:right-8"
           >
             <div className="flex flex-col gap-2 border border-white/15 bg-night/40 px-5 py-4 backdrop-blur-md">
-              <span className="text-[10px] tracking-[0.3em] text-gold">SIGNATURE SETS</span>
+              <span className="text-[10px] tracking-[0.3em] text-accent">SIGNATURE SETS</span>
               <span className="font-display text-xl sm:text-2xl">Classic · Hybrid · Volume</span>
             </div>
             <span className="hidden font-display text-sm tracking-[0.3em] [writing-mode:vertical-rl] sm:block">

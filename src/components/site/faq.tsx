@@ -20,9 +20,9 @@ export function Faq() {
             {faqs.map((f, i) => (
               <Accordion.Item key={f.q} value={`item-${i}`} className="border-b border-line">
                 <Accordion.Header>
-                  <Accordion.Trigger className="group flex w-full items-center justify-between gap-6 py-7 text-left font-display text-[clamp(1.35rem,2.4vw,1.9rem)] leading-tight transition-colors hover:text-gold-ink">
+                  <Accordion.Trigger className="group flex w-full items-center justify-between gap-6 py-7 text-left font-display text-[clamp(1.35rem,2.4vw,1.9rem)] leading-tight transition-colors hover:text-accent-ink">
                     {f.q}
-                    <span className="grid size-10 shrink-0 place-items-center rounded-full border border-line transition-all duration-500 group-data-[state=open]:rotate-45 group-data-[state=open]:border-gold group-data-[state=open]:bg-gold group-data-[state=open]:text-on-gold">
+                    <span className="grid size-10 shrink-0 place-items-center rounded-full border border-line transition-all duration-500 group-data-[state=open]:rotate-45 group-data-[state=open]:border-accent group-data-[state=open]:bg-accent group-data-[state=open]:text-on-accent">
                       <Plus className="size-4" />
                     </span>
                   </Accordion.Trigger>

@@ -52,7 +52,7 @@ export function Gallery() {
       <span className="absolute bottom-4 left-4 bg-bg/90 px-3 py-1.5 text-[10px] font-medium tracking-[0.25em] text-ink">
         {g.label.toUpperCase()}
       </span>
-      <span className="absolute right-4 top-4 grid size-11 scale-75 place-items-center rounded-full bg-gold text-on-gold opacity-0 transition-all duration-500 group-hover:scale-100 group-hover:opacity-100">
+      <span className="absolute right-4 top-4 grid size-11 scale-75 place-items-center rounded-full bg-accent text-on-accent opacity-0 transition-all duration-500 group-hover:scale-100 group-hover:opacity-100">
         <Plus className="size-5" />
       </span>
     </button>
@@ -62,10 +62,10 @@ export function Gallery() {
     <div className="flex w-[min(90vw,420px)] shrink-0 flex-col justify-center gap-6 pr-6">
       <span className="eyebrow">The gallery</span>
       <h2 className="font-display text-[clamp(2.6rem,5.5vw,5rem)] leading-[0.98]">
-        <SplitWords text="Results that speak softly." />
+        <SplitWords text="The looks we love." />
       </h2>
-      <p className="text-[16px] leading-relaxed text-muted">A few favourite looks from the studio chair. There&rsquo;s more on Instagram and TikTok.</p>
-      <a href={business.instagram} target="_blank" rel="noopener" className="inline-flex items-center gap-3 text-[12px] font-medium tracking-[0.22em] text-gold-ink">
+      <p className="text-[16px] leading-relaxed text-muted">A few looks that inspire us. For our latest work, follow the studio on Instagram and TikTok.</p>
+      <a href={business.instagram} target="_blank" rel="noopener" className="inline-flex items-center gap-3 text-[12px] font-medium tracking-[0.22em] text-accent-ink">
         <InstagramIcon className="size-5" /> {business.instagramHandle.toUpperCase()}
       </a>
     </div>

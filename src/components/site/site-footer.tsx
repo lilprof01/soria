@@ -7,6 +7,7 @@ export function SiteFooter() {
     <footer className="grain relative overflow-hidden bg-night pt-20 text-cream">
       <div className="container-luxe grid grid-cols-1 gap-12 pb-16 sm:grid-cols-2 lg:grid-cols-4">
         <div className="flex flex-col gap-4 lg:col-span-2">
+          <span className="text-[11px] tracking-[0.3em] text-accent uppercase">{business.tagline}</span>
           <p className="max-w-[360px] font-display text-3xl leading-snug">Beauty in every detail, right here in Sango Ota.</p>
           <div className="flex gap-2">
             {[
@@ -14,22 +15,22 @@ export function SiteFooter() {
               { href: business.tiktok, label: "TikTok", Icon: TikTokIcon },
               { href: whatsappLink(), label: "WhatsApp", Icon: WhatsAppIcon },
             ].map(({ href, label, Icon }) => (
-              <a key={label} href={href} target="_blank" rel="noopener" aria-label={label} className="grid size-12 place-items-center rounded-full border border-white/15 transition-colors hover:border-gold hover:text-gold">
+              <a key={label} href={href} target="_blank" rel="noopener" aria-label={label} className="grid size-12 place-items-center rounded-full border border-white/15 transition-colors hover:border-accent hover:text-accent">
                 <Icon className="size-5" />
               </a>
             ))}
           </div>
         </div>
         <nav aria-label="Footer" className="flex flex-col gap-3 text-[14px] text-cream/70">
-          <span className="mb-2 text-[11px] tracking-[0.25em] text-gold">EXPLORE</span>
+          <span className="mb-2 text-[11px] tracking-[0.25em] text-accent">EXPLORE</span>
           {navLinks.map((l) => (
-            <a key={l.href} href={l.href} className="w-fit hover:text-gold">{l.label}</a>
+            <a key={l.href} href={l.href} className="w-fit hover:text-accent">{l.label}</a>
           ))}
         </nav>
         <div className="flex flex-col gap-3 text-[14px] text-cream/70">
-          <span className="mb-2 text-[11px] tracking-[0.25em] text-gold">CONTACT</span>
-          <a href={`tel:${business.phoneE164}`} className="w-fit hover:text-gold">{business.phoneDisplay}</a>
-          <a href={`mailto:${business.email}`} className="w-fit hover:text-gold">{business.email}</a>
+          <span className="mb-2 text-[11px] tracking-[0.25em] text-accent">CONTACT</span>
+          <a href={`tel:${business.phoneE164}`} className="w-fit hover:text-accent">{business.phoneDisplay}</a>
+          <a href={`mailto:${business.email}`} className="w-fit hover:text-accent">{business.email}</a>
           <span>{business.addressLines.slice(0, 2).join(", ")}</span>
         </div>
       </div>

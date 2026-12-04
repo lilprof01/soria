@@ -42,14 +42,14 @@ export function SiteHeader() {
         <div className="container-luxe flex h-[76px] items-center justify-between gap-6 lg:h-[88px]">
           <a href="#top" className={cn("relative z-10 flex flex-col leading-none", open && "text-cream")} aria-label={`${business.name} home`}>
             <span className="font-display text-[28px] tracking-[0.32em] lg:text-[32px]">SORIA</span>
-            <span className="mt-1 text-[9px] tracking-[0.42em] text-gold-ink">BEAUTY STUDIO</span>
+            <span className="mt-1 text-[9px] tracking-[0.42em] text-accent-ink">BEAUTY STUDIO</span>
           </a>
 
           <nav aria-label="Main" className="hidden items-center gap-9 text-[13px] font-medium tracking-[0.2em] lg:flex">
             {navLinks.map((l) => (
               <a key={l.href} href={l.href} className="group relative py-2 uppercase">
                 {l.label}
-                <span className="absolute inset-x-0 bottom-0 h-px origin-right scale-x-0 bg-gold transition-transform duration-500 ease-luxe group-hover:origin-left group-hover:scale-x-100" />
+                <span className="absolute inset-x-0 bottom-0 h-px origin-right scale-x-0 bg-accent transition-transform duration-500 ease-luxe group-hover:origin-left group-hover:scale-x-100" />
               </a>
             ))}
           </nav>
@@ -60,7 +60,7 @@ export function SiteHeader() {
               href={whatsappLink()}
               target="_blank"
               rel="noopener"
-              className="hidden h-11 items-center bg-gold px-6 text-[12px] font-semibold tracking-[0.22em] text-on-gold transition-colors duration-300 hover:bg-ink hover:text-bg sm:inline-flex"
+              className="hidden h-11 items-center bg-accent px-6 text-[12px] font-semibold tracking-[0.22em] text-on-accent transition-colors duration-300 hover:bg-ink hover:text-bg sm:inline-flex"
             >
               BOOK NOW
             </a>
@@ -103,7 +103,7 @@ export function SiteHeader() {
                     transition={{ duration: 0.7, delay: 0.25 + i * 0.06, ease: [0.22, 1, 0.36, 1] }}
                     className="flex items-baseline gap-4 py-1 font-display text-[52px] leading-tight"
                   >
-                    <span className="font-sans text-xs tracking-[0.2em] text-gold">0{i + 1}</span>
+                    <span className="font-sans text-xs tracking-[0.2em] text-accent">0{i + 1}</span>
                     {l.label}
                   </motion.a>
                 </div>
@@ -115,7 +115,7 @@ export function SiteHeader() {
               exit={{ opacity: 0 }}
               className="container-luxe flex items-center justify-between border-t border-white/10 py-8"
             >
-              <a href={whatsappLink()} target="_blank" rel="noopener" className="bg-gold px-6 py-4 text-xs font-semibold tracking-[0.22em] text-night">
+              <a href={whatsappLink()} target="_blank" rel="noopener" className="bg-accent px-6 py-4 text-xs font-semibold tracking-[0.22em] text-night">
                 BOOK ON WHATSAPP
               </a>
               <div className="flex gap-2">

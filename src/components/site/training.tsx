@@ -16,7 +16,7 @@ export function Training() {
       <div className="container-luxe relative">
         <div className="flex flex-col justify-between gap-8 lg:flex-row lg:items-end">
           <div className="flex max-w-[720px] flex-col gap-5">
-            <Reveal><span className="eyebrow !text-gold">The Soria Academy</span></Reveal>
+            <Reveal><span className="eyebrow !text-accent">The Soria Academy</span></Reveal>
             <h2 className="font-display text-[clamp(2.6rem,6vw,5.5rem)] leading-[0.98]">
               <SplitWords text="Turn your curiosity into a craft." />
             </h2>
@@ -31,14 +31,14 @@ export function Training() {
           {courses.map((c, i) => (
             <Reveal key={c.id} delay={i * 0.1} className="group flex flex-col gap-8 bg-night p-8 transition-colors duration-500 hover:bg-night-2 lg:p-10">
               <div className="flex items-start justify-between">
-                <span className="text-xs tracking-[0.25em] text-gold">0{i + 1}</span>
+                <span className="text-xs tracking-[0.25em] text-accent">0{i + 1}</span>
                 <span className="border border-white/15 px-3 py-1 text-[11px] tracking-[0.18em] text-cream/70">{c.duration.toUpperCase()}</span>
               </div>
               <h3 className="font-display text-[clamp(1.8rem,2.6vw,2.4rem)] leading-[1.05]">{c.name}</h3>
               <ul className="flex flex-col gap-3 text-[15px] text-cream/75">
                 {c.includes.map((inc) => (
                   <li key={inc} className="flex items-center gap-3">
-                    <Check className="size-4 shrink-0 text-gold" /> {inc}
+                    <Check className="size-4 shrink-0 text-accent" /> {inc}
                   </li>
                 ))}
               </ul>
@@ -52,7 +52,7 @@ export function Training() {
                   target="_blank"
                   rel="noopener"
                   aria-label={`Enquire about ${c.name}`}
-                  className="grid size-12 shrink-0 place-items-center rounded-full border border-gold text-gold transition-all duration-500 group-hover:rotate-45 group-hover:bg-gold group-hover:text-night"
+                  className="grid size-12 shrink-0 place-items-center rounded-full border border-accent text-accent transition-all duration-500 group-hover:rotate-45 group-hover:bg-accent group-hover:text-night"
                 >
                   <ArrowUpRight className="size-5" />
                 </a>

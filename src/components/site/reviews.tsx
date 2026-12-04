@@ -27,7 +27,7 @@ export function Reviews() {
               aria-hidden={i >= list.length}
               className="flex w-[320px] shrink-0 flex-col gap-6 border border-line bg-surface p-8 sm:w-[400px]"
             >
-              <div className="flex gap-1 text-gold" aria-label={`${r.rating} out of 5 stars`}>
+              <div className="flex gap-1 text-accent" aria-label={`${r.rating} out of 5 stars`}>
                 {Array.from({ length: r.rating }).map((_, s) => (
                   <Star key={s} className="size-4 fill-current" aria-hidden />
                 ))}

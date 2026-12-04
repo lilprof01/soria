@@ -39,16 +39,16 @@ export function Services() {
                 <div className="relative size-20 overflow-hidden sm:size-24 lg:hidden">
                   <Image src={s.image} alt="" fill sizes="96px" className="object-cover" />
                 </div>
-                <span className="hidden text-xs tracking-[0.2em] text-gold-ink lg:block">0{i + 1}</span>
+                <span className="hidden text-xs tracking-[0.2em] text-accent-ink lg:block">0{i + 1}</span>
                 <div className="flex min-w-0 flex-col gap-1.5">
-                  <span className="hidden text-xs tracking-[0.2em] text-gold-ink sm:block lg:hidden">0{i + 1}</span>
+                  <span className="hidden text-xs tracking-[0.2em] text-accent-ink sm:block lg:hidden">0{i + 1}</span>
                   <h3 className="font-display text-[clamp(1.9rem,3.6vw,3.25rem)] leading-none transition-transform duration-700 ease-luxe lg:group-hover:translate-x-4">
                     {s.name}
                   </h3>
                   <span className="text-[13px] tracking-[0.12em] text-muted lg:hidden">{s.tagline}</span>
                 </div>
                 <div className="col-span-2 hidden flex-col gap-1.5 lg:col-span-1 lg:flex">
-                  <span className="text-[13px] tracking-[0.12em] text-gold-ink">{s.tagline}</span>
+                  <span className="text-[13px] tracking-[0.12em] text-accent-ink">{s.tagline}</span>
                   <p className="text-[15px] leading-relaxed text-muted">{s.description}</p>
                 </div>
                 <div className="col-span-2 flex items-center justify-between gap-4 lg:col-span-1 lg:flex-col lg:items-start lg:gap-1">
@@ -61,7 +61,7 @@ export function Services() {
                   href={bookingMessage(s.name.toLowerCase())}
                   target="_blank"
                   rel="noopener"
-                  className="col-span-2 inline-flex h-12 items-center justify-center gap-2 border border-ink/20 text-[12px] font-medium tracking-[0.2em] transition-colors duration-300 hover:border-gold hover:bg-gold hover:text-on-gold lg:col-span-1"
+                  className="col-span-2 inline-flex h-12 items-center justify-center gap-2 border border-ink/20 text-[12px] font-medium tracking-[0.2em] transition-colors duration-300 hover:border-accent hover:bg-accent hover:text-on-accent lg:col-span-1"
                   aria-label={`Book ${s.name}`}
                 >
                   BOOK <ArrowUpRight className="size-4" />

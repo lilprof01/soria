@@ -70,7 +70,7 @@ export function Lightbox({
             {String(index + 1).padStart(2, "0")} / {String(images.length).padStart(2, "0")}
             {img.label ? ` · ${img.label.toUpperCase()}` : ""}
           </div>
-          <button type="button" aria-label="Close" onClick={onClose} className="absolute right-4 top-4 grid size-12 place-items-center rounded-full border border-white/20 hover:border-gold hover:text-gold">
+          <button type="button" aria-label="Close" onClick={onClose} className="absolute right-4 top-4 grid size-12 place-items-center rounded-full border border-white/20 hover:border-accent hover:text-accent">
             <X className="size-5" />
           </button>
           <button
@@ -80,7 +80,7 @@ export function Lightbox({
               e.stopPropagation();
               onChange((index - 1 + images.length) % images.length);
             }}
-            className="absolute left-3 top-1/2 grid size-12 -translate-y-1/2 place-items-center rounded-full border border-white/20 hover:border-gold hover:text-gold sm:left-6"
+            className="absolute left-3 top-1/2 grid size-12 -translate-y-1/2 place-items-center rounded-full border border-white/20 hover:border-accent hover:text-accent sm:left-6"
           >
             <ChevronLeft className="size-5" />
           </button>
@@ -91,7 +91,7 @@ export function Lightbox({
               e.stopPropagation();
               onChange((index + 1) % images.length);
             }}
-            className="absolute right-3 top-1/2 grid size-12 -translate-y-1/2 place-items-center rounded-full border border-white/20 hover:border-gold hover:text-gold sm:right-6"
+            className="absolute right-3 top-1/2 grid size-12 -translate-y-1/2 place-items-center rounded-full border border-white/20 hover:border-accent hover:text-accent sm:right-6"
           >
             <ChevronRight className="size-5" />
           </button>

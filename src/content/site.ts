@@ -76,11 +76,10 @@ export const business = {
   instagramHandle: "@sorialash_and_browslounge",
   tiktok: "https://www.tiktok.com/@lashtechinsangoota_soria",
   tiktokHandle: "@lashtechinsangoota_soria",
-  addressLines: ["Fatgbems Filling Station, Ijoko Road", "Sango Ota, Ogun State", "First filling station after Sango under-bridge"],
+  addressLines: ["Fatgbems Filling Station, Ijoko Road", "Sango Ota, Ogun State", "First filling station after Sango under-bridge, Jamodam"],
   mapQuery: "Fatgbems Filling Station, Ijoko Road, Sango Ota, Ogun State",
   hours: [
-    { days: "Monday – Saturday", hours: "9:00am – 7:00pm" },
-    { days: "Sunday", hours: "1:00pm – 6:00pm" },
+    { days: "Monday – Sunday", hours: "8:00am – 8:00pm" },
   ] satisfies OpeningHours[],
   tiktokLikes: "64K+",
   tagline: "Look good · Feel good · Be you",
@@ -364,7 +363,7 @@ export const gallery: GalleryImage[] = [
   { id: "g4", src: "/images/stock/nail-a.jpg", alt: "Manicure in progress", label: "Nails" },
   { id: "g5", src: "/images/stock/eye-b.jpg", alt: "Closed eye with full lash set", label: "Lashes" },
   { id: "g6", src: "/images/stock/hair-a.jpg", alt: "Textured braids detail", label: "Hair" },
-  { id: "g7", src: "/images/stock/makeup-a.jpg", alt: "Client during a beauty session", label: "Studio" },
+  { id: "g7", src: "/images/stock/makeup-a.jpg", alt: "Model during a beauty session", label: "Studio" },
   { id: "g8", src: "/images/stock/pedi-b.jpg", alt: "Pedicure polish detail", label: "Pedicure" },
   { id: "g9", src: "/images/stock/hero-c.jpg", alt: "Portrait with natural brows", label: "Brows" },
 ];

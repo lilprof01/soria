@@ -22,9 +22,9 @@ export function FloatingWhatsApp() {
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.6, y: 20 }}
           transition={{ type: "spring", stiffness: 300, damping: 22 }}
-          className="fixed bottom-5 right-5 z-40 grid size-14 place-items-center rounded-full bg-gold text-on-gold shadow-[0_10px_30px_rgba(0,0,0,0.25)] lg:hidden"
+          className="fixed bottom-5 right-5 z-40 grid size-14 place-items-center rounded-full bg-accent text-on-accent shadow-[0_10px_30px_rgba(0,0,0,0.25)] lg:hidden"
         >
-          <span className="absolute inset-0 animate-ping rounded-full bg-gold opacity-25" />
+          <span className="absolute inset-0 animate-ping rounded-full bg-accent opacity-25" />
           <WhatsAppIcon className="relative size-6" />
         </motion.a>
       )}

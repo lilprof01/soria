@@ -9,7 +9,7 @@ export function Marquee() {
         {[...row, ...row].map((n, i) => (
           <span key={i} className="flex items-center gap-10 whitespace-nowrap font-display text-[clamp(2rem,4vw,3.5rem)] leading-none">
             {n}
-            <svg viewBox="0 0 24 24" className="size-5 text-gold" fill="currentColor">
+            <svg viewBox="0 0 24 24" className="size-5 text-accent" fill="currentColor">
               <path d="M12 0c.6 6.4 5.6 11.4 12 12-6.4.6-11.4 5.6-12 12-.6-6.4-5.6-11.4-12-12C6.4 11.4 11.4 6.4 12 0Z" />
             </svg>
           </span>

@@ -27,12 +27,12 @@ export function Experience() {
           <span className="absolute bottom-2 left-[15px] top-2 w-px bg-line lg:left-[23px]" aria-hidden />
           <motion.span
             style={{ scaleY: progress }}
-            className="absolute bottom-2 left-[15px] top-2 w-px origin-top bg-gold lg:left-[23px]"
+            className="absolute bottom-2 left-[15px] top-2 w-px origin-top bg-accent lg:left-[23px]"
             aria-hidden
           />
           {experienceSteps.map((step, i) => (
             <Reveal as="li" key={step.title} className="relative flex flex-col gap-3">
-              <span className="absolute -left-12 top-1 grid size-8 place-items-center rounded-full border border-gold bg-bg text-[11px] font-medium text-gold-ink lg:-left-20 lg:size-12 lg:text-xs">
+              <span className="absolute -left-12 top-1 grid size-8 place-items-center rounded-full border border-accent bg-bg text-[11px] font-medium text-accent-ink lg:-left-20 lg:size-12 lg:text-xs">
                 0{i + 1}
               </span>
               <h3 className="font-display text-[clamp(1.8rem,3vw,2.75rem)] leading-none">{step.title}</h3>

@@ -18,7 +18,7 @@ export function ThemeToggle({ className }: { className?: string }) {
       onClick={() => setTheme(dark ? "light" : "dark")}
       aria-label={dark ? "Switch to light mode" : "Switch to dark mode"}
       className={cn(
-        "relative grid size-11 place-items-center overflow-hidden rounded-full border border-current/25 transition-colors hover:border-gold hover:text-gold",
+        "relative grid size-11 place-items-center overflow-hidden rounded-full border border-current/25 transition-colors hover:border-accent hover:text-accent",
         className,
       )}
     >
