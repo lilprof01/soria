@@ -1,8 +1,4 @@
-"use client";
-
 import Image from "next/image";
-import { AnimatePresence, motion, useMotionValue, useSpring } from "motion/react";
-import { useState } from "react";
 import { ArrowUpRight } from "lucide-react";
 import { Reveal, SplitWords } from "@/components/motion";
 import { services } from "@/content/site";
@@ -17,12 +13,6 @@ function durationLabel(mins: number) {
 
 export function Services() {
   const list = services.filter((s) => s.visible).sort((a, b) => a.sortOrder - b.sortOrder);
-  const [active, setActive] = useState<string | null>(null);
-  const x = useMotionValue(0);
-  const y = useMotionValue(0);
-  const sx = useSpring(x, { stiffness: 180, damping: 22, mass: 0.6 });
-  const sy = useSpring(y, { stiffness: 180, damping: 22, mass: 0.6 });
-  const current = list.find((s) => s.id === active);
 
   return (
     <section id="services" className="relative py-24 lg:py-36">
@@ -40,20 +30,10 @@ export function Services() {
           </Reveal>
         </div>
 
-        <ul
-          className="relative border-t border-line"
-          onPointerMove={(e) => {
-            x.set(e.clientX);
-            y.set(e.clientY);
-          }}
-          onPointerLeave={() => setActive(null)}
-        >
+        <ul className="border-t border-line">
           {list.map((s, i) => (
             <Reveal as="li" key={s.id} delay={i * 0.05} y={24} className="border-b border-line">
               <div
-                onPointerEnter={(e) => {
-                  if (e.pointerType === "mouse") setActive(s.id);
-                }}
                 className="group grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-5 gap-y-4 py-6 sm:gap-x-8 lg:grid-cols-[60px_minmax(0,1.3fr)_minmax(0,1fr)_160px_150px] lg:py-8"
               >
                 <div className="relative size-20 overflow-hidden sm:size-24 lg:hidden">
@@ -91,27 +71,6 @@ export function Services() {
           ))}
         </ul>
       </div>
-
-      <motion.div
-        aria-hidden
-        style={{ x: sx, y: sy }}
-        className="pointer-events-none fixed left-0 top-0 z-30 hidden lg:block"
-      >
-        <AnimatePresence>
-          {current && (
-            <motion.div
-              key={current.id}
-              initial={{ opacity: 0, scale: 0.85, rotate: -4 }}
-              animate={{ opacity: 1, scale: 1, rotate: 0 }}
-              exit={{ opacity: 0, scale: 0.9 }}
-              transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-              className="absolute -left-[150px] -top-[190px] h-[380px] w-[300px] overflow-hidden shadow-2xl"
-            >
-              <Image src={current.image} alt="" fill sizes="300px" className="object-cover" />
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </motion.div>
     </section>
   );
 }
