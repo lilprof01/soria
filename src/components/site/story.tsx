@@ -9,7 +9,7 @@ export function Story() {
         <div className="relative h-[560px] sm:h-[680px]">
           <ClipReveal className="absolute left-0 top-0 h-[78%] w-[72%]">
             <Parallax className="h-full w-full" distance={50}>
-              <Image src={story.images[0]} alt={`${business.ownerAlias} at work in the studio`} fill sizes="(min-width:1024px) 36vw, 72vw" className="object-cover" />
+              <Image src={story.images[0]} alt="Make-up artist applying eye make-up" fill sizes="(min-width:1024px) 36vw, 72vw" className="object-cover" />
             </Parallax>
           </ClipReveal>
           <ClipReveal delay={0.25} className="absolute bottom-0 right-0 h-[48%] w-[52%] border-8 border-surface">
@@ -17,7 +17,7 @@ export function Story() {
               <Image src={story.images[1]} alt="Lash extensions being applied" fill sizes="(min-width:1024px) 26vw, 52vw" className="object-cover" />
             </Parallax>
           </ClipReveal>
-          <Reveal delay={0.5} className="absolute right-2 top-6 grid size-28 place-items-center rounded-full bg-gold text-center font-display text-[15px] leading-tight text-on-gold sm:size-32 sm:text-base">
+          <Reveal delay={0.5} className="absolute right-2 top-6 grid size-28 place-items-center rounded-full bg-accent text-center font-display text-[15px] leading-tight text-on-accent sm:size-32 sm:text-base">
             Meet
             <br />
             Soria
@@ -35,7 +35,7 @@ export function Story() {
             </Reveal>
           ))}
           <Reveal delay={0.3} className="flex items-center gap-5 border-t border-line pt-8">
-            <span className="font-display text-4xl text-gold-ink">Soria</span>
+            <span className="font-display text-4xl text-accent-ink">Soria</span>
             <span className="flex flex-col text-[13px] tracking-[0.12em] text-muted">
               <span className="text-ink">{business.owner}</span>
               Founder & lead artist
