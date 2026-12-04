@@ -1,0 +1,33 @@
+"use client";
+
+import { AnimatePresence, motion, useMotionValueEvent, useScroll } from "motion/react";
+import { useState } from "react";
+import { WhatsAppIcon } from "@/components/icons";
+import { whatsappLink } from "@/lib/utils";
+
+export function FloatingWhatsApp() {
+  const { scrollY } = useScroll();
+  const [show, setShow] = useState(false);
+  useMotionValueEvent(scrollY, "change", (y) => setShow(y > 500));
+
+  return (
+    <AnimatePresence>
+      {show && (
+        <motion.a
+          href={whatsappLink()}
+          target="_blank"
+          rel="noopener"
+          aria-label="Book on WhatsApp"
+          initial={{ opacity: 0, scale: 0.6, y: 20 }}
+          animate={{ opacity: 1, scale: 1, y: 0 }}
+          exit={{ opacity: 0, scale: 0.6, y: 20 }}
+          transition={{ type: "spring", stiffness: 300, damping: 22 }}
+          className="fixed bottom-5 right-5 z-40 grid size-14 place-items-center rounded-full bg-gold text-on-gold shadow-[0_10px_30px_rgba(0,0,0,0.25)] lg:hidden"
+        >
+          <span className="absolute inset-0 animate-ping rounded-full bg-gold opacity-25" />
+          <WhatsAppIcon className="relative size-6" />
+        </motion.a>
+      )}
+    </AnimatePresence>
+  );
+}
