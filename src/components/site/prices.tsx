@@ -40,6 +40,7 @@ export function Prices() {
     items.some((p) => p.category === c),
   );
   const [tab, setTab] = useState<PriceCategory>(categories[0]);
+  const [hovered, setHovered] = useState<PriceCategory | null>(null);
 
   return (
     <section id="prices" className="bg-surface py-24 lg:py-36">
@@ -57,16 +58,17 @@ export function Prices() {
 
         <Tabs.Root value={tab} onValueChange={(v) => setTab(v as PriceCategory)} className="mx-auto mt-14 max-w-[900px]">
           <Reveal>
-            <Tabs.List aria-label="Price categories" className="flex flex-wrap justify-center gap-1 border-b border-line pb-px sm:gap-2">
+            <Tabs.List aria-label="Price categories" onMouseLeave={() => setHovered(null)} className="flex flex-wrap justify-center gap-1 border-b border-line pb-px sm:gap-2">
               {categories.map((c) => (
                 <Tabs.Trigger
                   key={c}
                   value={c}
-                  className="relative px-3 py-4 text-[11px] font-medium tracking-[0.2em] text-muted transition-colors hover:text-ink data-[state=active]:text-ink sm:px-5 sm:text-[12px]"
+                  onMouseEnter={() => setHovered(c)}
+                  className="relative cursor-pointer px-3 py-4 text-[11px] font-medium tracking-[0.2em] text-muted transition-colors hover:text-ink data-[state=active]:text-ink sm:px-5 sm:text-[12px]"
                 >
                   {priceCategoryLabels[c].toUpperCase()}
-                  {tab === c && (
-                    <motion.span layoutId="price-tab" className="absolute inset-x-3 -bottom-px h-0.5 bg-gold" transition={{ type: "spring", stiffness: 400, damping: 34 }} />
+                  {(hovered ?? tab) === c && (
+                    <motion.span layoutId="price-tab" className="absolute inset-x-3 -bottom-px h-0.5 bg-accent" transition={{ type: "spring", stiffness: 400, damping: 34 }} />
                   )}
                 </Tabs.Trigger>
               ))}
@@ -119,7 +121,7 @@ export function Prices() {
               const Icon = policyIcons[i % policyIcons.length];
               return (
                 <Reveal key={p.title} delay={i * 0.06} className="flex gap-4 bg-bg p-6 lg:p-7">
-                  <Icon className="mt-0.5 size-5 shrink-0 text-gold-ink" aria-hidden />
+                  <Icon className="mt-0.5 size-5 shrink-0 text-accent-ink" aria-hidden />
                   <div className="flex flex-col gap-1">
                     <span className="text-[15px] font-medium">{p.title}</span>
                     <span className="text-[14px] leading-relaxed text-muted">{p.body}</span>
@@ -130,14 +132,14 @@ export function Prices() {
           </div>
           <Reveal delay={0.15} className="grain relative flex flex-col gap-6 bg-night p-7 text-cream lg:p-9">
             <div className="flex items-center gap-3">
-              <Gift className="size-5 text-gold" aria-hidden />
-              <span className="text-[12px] font-medium tracking-[0.25em] text-gold">LOYALTY CARD</span>
+              <Gift className="size-5 text-accent" aria-hidden />
+              <span className="text-[12px] font-medium tracking-[0.25em] text-accent">LOYALTY CARD</span>
             </div>
             <p className="font-display text-[28px] leading-tight">The more you glow, the more you save.</p>
             <ul className="grid grid-cols-2 gap-x-6 gap-y-4">
               {loyalty.map((l) => (
                 <li key={l.visit} className="flex flex-col border-t border-white/15 pt-3">
-                  <span className="font-display text-[26px] leading-none text-gold">{l.discount}</span>
+                  <span className="font-display text-[26px] leading-none text-accent">{l.discount}</span>
                   <span className="mt-1 text-[13px] text-cream/70">{l.visit}</span>
                 </li>
               ))}
@@ -150,7 +152,7 @@ export function Prices() {
             href={whatsappLink("Hi Soria, I'd like to ask about a custom look.")}
             target="_blank"
             rel="noopener"
-            className="inline-flex h-14 items-center bg-ink px-8 text-[12px] font-semibold tracking-[0.22em] text-bg transition-colors duration-300 hover:bg-gold hover:text-on-gold"
+            className="inline-flex h-14 items-center bg-ink px-8 text-[12px] font-semibold tracking-[0.22em] text-bg transition-colors duration-300 hover:bg-accent hover:text-on-accent"
           >
             ASK ABOUT A CUSTOM LOOK
           </a>
