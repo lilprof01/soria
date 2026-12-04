@@ -24,7 +24,7 @@ const jsonLd = {
   image: "https://soria.com.ng/images/stock/hero-a.jpg",
   address: {
     "@type": "PostalAddress",
-    streetAddress: `${business.addressLines[0]}, Ijoko Road`,
+    streetAddress: business.addressLines[0],
     addressLocality: "Sango Ota",
     addressRegion: "Ogun State",
     addressCountry: "NG",

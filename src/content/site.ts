@@ -15,12 +15,18 @@ export type Service = {
   sortOrder: number;
 };
 
+export type PriceCategory = "lashes" | "brows" | "extras" | "nails" | "hair" | "retail";
+
+export type Pricing = "fixed" | "from" | "range";
+
 export type PriceItem = {
   id: string;
-  category: ServiceCategory;
+  category: PriceCategory;
   name: string;
   note?: string;
-  priceFromKobo: number;
+  pricing: Pricing;
+  priceKobo: number;
+  priceMaxKobo?: number;
   showPrice: boolean;
   visible: boolean;
   sortOrder: number;
@@ -70,13 +76,14 @@ export const business = {
   instagramHandle: "@sorialash_and_browslounge",
   tiktok: "https://www.tiktok.com/@lashtechinsangoota_soria",
   tiktokHandle: "@lashtechinsangoota_soria",
-  addressLines: ["Beside Fatgbems Filling Station", "Ijoko Road, Sango Ota", "Ogun State, Nigeria"],
+  addressLines: ["Fatgbems Filling Station, Ijoko Road", "Sango Ota, Ogun State", "First filling station after Sango under-bridge"],
   mapQuery: "Fatgbems Filling Station, Ijoko Road, Sango Ota, Ogun State",
   hours: [
     { days: "Monday – Saturday", hours: "9:00am – 7:00pm" },
     { days: "Sunday", hours: "1:00pm – 6:00pm" },
   ] satisfies OpeningHours[],
   tiktokLikes: "64K+",
+  tagline: "Look good · Feel good · Be you",
 };
 
 export const categoryLabels: Record<ServiceCategory, string> = {
@@ -93,10 +100,10 @@ export const services: Service[] = [
     slug: "lash-extensions",
     category: "lashes",
     name: "Lash extensions",
-    tagline: "Classic · Hybrid · Volume",
+    tagline: "Classic · Hybrid · Volume · Wet",
     description:
       "Custom-mapped sets designed around your eye shape, from a soft natural flutter to full, dramatic volume.",
-    priceFromKobo: 1_500_000,
+    priceFromKobo: 1_400_000,
     showPrice: true,
     durationMins: 120,
     image: "/images/stock/lash-d.jpg",
@@ -108,10 +115,10 @@ export const services: Service[] = [
     slug: "brow-artistry",
     category: "brows",
     name: "Brow artistry",
-    tagline: "Shaping · Lamination · Tint",
+    tagline: "Tint · Lamination",
     description:
-      "Brows mapped to balance your features, then shaped, laminated or tinted for a clean, defined finish.",
-    priceFromKobo: 800_000,
+      "Brows mapped to balance your features, then tinted and laminated for a clean, defined finish.",
+    priceFromKobo: 1_800_000,
     showPrice: true,
     durationMins: 45,
     image: "/images/stock/brow-a.jpg",
@@ -123,10 +130,10 @@ export const services: Service[] = [
     slug: "semi-permanent-brows",
     category: "brows",
     name: "Semi-permanent brows",
-    tagline: "Microblading · Ombré · Combo",
+    tagline: "Ombré · Microblading · Combination",
     description:
       "Long-lasting, natural-looking brows. Every procedure starts with a consultation on suitability and aftercare.",
-    priceFromKobo: 4_500_000,
+    priceFromKobo: 3_500_000,
     showPrice: true,
     durationMins: 150,
     image: "/images/stock/brow-c.jpg",
@@ -140,8 +147,8 @@ export const services: Service[] = [
     name: "Strip lashes",
     tagline: "Everyday · Occasion · Bridal",
     description: "Quick, flawless strip lash application for an event, a shoot or simply a good day.",
-    priceFromKobo: 300_000,
-    showPrice: true,
+    priceFromKobo: 0,
+    showPrice: false,
     durationMins: 20,
     image: "/images/stock/eye-a.jpg",
     visible: true,
@@ -152,9 +159,9 @@ export const services: Service[] = [
     slug: "nails",
     category: "nails",
     name: "Nails",
-    tagline: "Gel · Acrylic · Nail art",
+    tagline: "Acrylic · Gel · Manicure",
     description: "Clean, long-wearing manicures with detail work that stays crisp for weeks.",
-    priceFromKobo: 600_000,
+    priceFromKobo: 700_000,
     showPrice: true,
     durationMins: 75,
     image: "/images/stock/nail-b.jpg",
@@ -166,8 +173,8 @@ export const services: Service[] = [
     slug: "hair",
     category: "hair",
     name: "Hair",
-    tagline: "Braids · Styling · Treatments",
-    description: "Neat, protective styles and finishing touches so your hair matches the rest of the look.",
+    tagline: "Installation · Revamp · Braids",
+    description: "Wig installs, revamps and braids, finished neatly so your hair matches the rest of the look.",
     priceFromKobo: 1_000_000,
     showPrice: true,
     durationMins: 180,
@@ -180,9 +187,9 @@ export const services: Service[] = [
     slug: "pedicure",
     category: "pedicure",
     name: "Pedicure",
-    tagline: "Classic · Spa · Gel toes",
+    tagline: "Women · Men",
     description: "A proper reset for tired feet: soak, scrub, shape and polish, finished with care.",
-    priceFromKobo: 700_000,
+    priceFromKobo: 1_000_000,
     showPrice: true,
     durationMins: 60,
     image: "/images/stock/pedi-a.jpg",
@@ -191,45 +198,87 @@ export const services: Service[] = [
   },
 ];
 
+export const priceCategoryLabels: Record<PriceCategory, string> = {
+  lashes: "Lash extensions",
+  brows: "Brows",
+  extras: "Extras",
+  nails: "Nails",
+  hair: "Hair",
+  retail: "In-studio shop",
+};
+
+let order = 0;
 const price = (
-  id: string,
-  category: ServiceCategory,
+  category: PriceCategory,
   name: string,
-  naira: number,
-  sortOrder: number,
+  naira: number | [number, number],
+  pricing: Pricing = "fixed",
   note?: string,
 ): PriceItem => ({
-  id,
+  id: `p-${category}-${name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`,
   category,
   name,
   note,
-  priceFromKobo: naira * 100,
+  pricing: Array.isArray(naira) ? "range" : pricing,
+  priceKobo: (Array.isArray(naira) ? naira[0] : naira) * 100,
+  priceMaxKobo: Array.isArray(naira) ? naira[1] * 100 : undefined,
   showPrice: true,
   visible: true,
-  sortOrder,
+  sortOrder: ++order,
 });
 
 export const priceList: PriceItem[] = [
-  price("p-classic", "lashes", "Classic set", 15000, 1, "Natural, one-to-one"),
-  price("p-hybrid", "lashes", "Hybrid set", 18000, 2, "Classic + volume blend"),
-  price("p-volume", "lashes", "Volume set", 22000, 3, "Full and fluffy"),
-  price("p-mega", "lashes", "Mega volume", 28000, 4, "Maximum drama"),
-  price("p-refill", "lashes", "Refill (2–3 weeks)", 10000, 5),
-  price("p-strip", "lashes", "Strip lashes", 3000, 6, "Lashes included"),
-  price("p-shape", "brows", "Brow shaping", 5000, 1),
-  price("p-lami", "brows", "Brow lamination", 12000, 2, "Includes tint"),
-  price("p-tint", "brows", "Brow tint", 6000, 3),
-  price("p-micro", "brows", "Microblading", 45000, 4, "Touch-up included"),
-  price("p-ombre", "brows", "Ombré powder brows", 55000, 5, "Touch-up included"),
-  price("p-gelhand", "nails", "Gel polish (hands)", 6000, 1),
-  price("p-acrylic", "nails", "Acrylic full set", 12000, 2),
-  price("p-art", "nails", "Nail art", 2000, 3, "Per set, from"),
-  price("p-braids", "hair", "Knotless braids", 25000, 1, "Hair not included"),
-  price("p-cornrows", "hair", "Cornrows", 10000, 2),
-  price("p-wash", "hair", "Wash & treatment", 8000, 3),
-  price("p-pedi", "pedicure", "Classic pedicure", 7000, 1),
-  price("p-spa", "pedicure", "Spa pedicure", 12000, 2, "Scrub, mask & massage"),
-  price("p-geltoes", "pedicure", "Gel toes", 5000, 3),
+  price("lashes", "Classic set", 14000),
+  price("lashes", "Hybrid set", 17000),
+  price("lashes", "Full hybrid set", 20000),
+  price("lashes", "Volume set", 25000),
+  price("lashes", "Wet set", 18000),
+  price("lashes", "Customized set", 40000),
+  price("lashes", "Wispy", 5000),
+  price("lashes", "Full wispy", 7000),
+  price("brows", "Ombré brows", 35000),
+  price("brows", "Microblading", 35000),
+  price("brows", "Combination", 40000, "fixed", "Ombré + microblading"),
+  price("brows", "Brow tint & lamination", 18000),
+  price("extras", "Bottom lash", 5000),
+  price("extras", "Full bottom lash", 7000),
+  price("extras", "Lash remover", 5000),
+  price("extras", "Wispy effect", 5000),
+  price("extras", "Full wispy", 7000),
+  price("extras", "Semi-permanent tattoo", 15000, "from"),
+  price("extras", "Piercings", 6000, "from"),
+  price("nails", "Acrylic nails", 15000, "from"),
+  price("nails", "Gel nails", 12000, "from"),
+  price("nails", "Manicure", 7000),
+  price("nails", "Pedicure", 10000),
+  price("nails", "Pedicure (men)", 15000),
+  price("hair", "Hair installation", 25000, "from"),
+  price("hair", "Revamp & styling", 10000, "from"),
+  price("hair", "Braids", 15000, "from"),
+  price("retail", "Wigs", 35000, "from"),
+  price("retail", "Wristwatches (Poedagar)", [28000, 38000]),
+  price("retail", "Leather women's watches", [18000, 23000]),
+  price("retail", "Jewelry", 10000, "from"),
+  price("retail", "Perfumes", 15000, "from"),
+  price("retail", "Glasses", 10000, "from"),
+  price("retail", "Accessories", 5000, "from"),
+];
+
+export const policies = {
+  depositKobo: 500_000,
+  items: [
+    { title: "₦5,000 deposit", body: "Required to secure your appointment." },
+    { title: "Fixed prices", body: "Our prices are non-negotiable." },
+    { title: "Refill in 2–3 weeks", body: "Recommended to keep lashes full." },
+    { title: "Lash fall-off cover", body: "Excessive fall-off within 3 days? We fix it free." },
+  ],
+};
+
+export const loyalty = [
+  { visit: "3rd visit", discount: "10% off" },
+  { visit: "6th visit", discount: "20% off" },
+  { visit: "8th visit", discount: "30% off" },
+  { visit: "10th visit", discount: "50% off" },
 ];
 
 export const trainingCourses: TrainingCourse[] = [
@@ -355,11 +404,11 @@ export const faqs = [
   },
   {
     q: "Do I need to pay a deposit?",
-    a: "Some services need a deposit to secure your slot. The studio will confirm the amount and payment details when your booking is confirmed.",
+    a: "Yes. A ₦5,000 deposit secures your appointment. The studio will share payment details when your booking is confirmed. Our prices are fixed and non-negotiable.",
   },
   {
     q: "How long do lash extensions last?",
-    a: "With good aftercare, a set looks its best for 2–3 weeks. Refills keep them full without starting over.",
+    a: "With good aftercare, a set looks its best for 2–3 weeks, so we recommend a refill in that window. If you notice excessive fall-off within 3 days, we fix it for free.",
   },
   {
     q: "How should I prepare for my lash appointment?",
@@ -368,6 +417,10 @@ export const faqs = [
   {
     q: "Is semi-permanent brow work safe for me?",
     a: "Every semi-permanent procedure starts with a consultation on suitability, health history and aftercare before anything is booked.",
+  },
+  {
+    q: "Do you have a loyalty programme?",
+    a: "Yes. Your loyalty card earns 10% off your 3rd visit, 20% off your 6th, 30% off your 8th and 50% off your 10th.",
   },
   {
     q: "Can I reschedule?",

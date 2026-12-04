@@ -3,16 +3,43 @@
 import { AnimatePresence, motion } from "motion/react";
 import { Tabs } from "radix-ui";
 import { useState } from "react";
+import { BadgeCheck, CalendarClock, Gift, ShieldCheck, Wallet } from "lucide-react";
 import { Reveal, SplitWords } from "@/components/motion";
-import { categoryLabels, priceList, type ServiceCategory } from "@/content/site";
-import { cn, formatNaira, whatsappLink } from "@/lib/utils";
+import {
+  loyalty,
+  policies,
+  priceCategoryLabels,
+  priceList,
+  type PriceCategory,
+  type PriceItem,
+} from "@/content/site";
+import { formatNaira, whatsappLink } from "@/lib/utils";
+
+const policyIcons = [Wallet, BadgeCheck, CalendarClock, ShieldCheck];
+
+function PriceValue({ item }: { item: PriceItem }) {
+  if (!item.showPrice) return <>Enquire</>;
+  if (item.pricing === "range" && item.priceMaxKobo) {
+    return (
+      <>
+        {formatNaira(item.priceKobo)} – {formatNaira(item.priceMaxKobo)}
+      </>
+    );
+  }
+  return (
+    <>
+      {item.pricing === "from" && <span className="mr-1 text-[11px] tracking-[0.18em] text-muted">FROM</span>}
+      {formatNaira(item.priceKobo)}
+    </>
+  );
+}
 
 export function Prices() {
   const items = priceList.filter((p) => p.visible);
-  const categories = (Object.keys(categoryLabels) as ServiceCategory[]).filter((c) =>
+  const categories = (Object.keys(priceCategoryLabels) as PriceCategory[]).filter((c) =>
     items.some((p) => p.category === c),
   );
-  const [tab, setTab] = useState<ServiceCategory>(categories[0]);
+  const [tab, setTab] = useState<PriceCategory>(categories[0]);
 
   return (
     <section id="prices" className="bg-surface py-24 lg:py-36">
@@ -23,22 +50,21 @@ export function Prices() {
             <SplitWords text="Honest prices, beautiful results." />
           </h2>
           <Reveal delay={0.15} as="p" className="max-w-[520px] text-[17px] leading-relaxed text-muted">
-            Starting prices for our most-booked treatments. Final price depends on the style you choose.
+            Our current price list. Prices are fixed, and a {formatNaira(policies.depositKobo)} deposit secures your
+            appointment.
           </Reveal>
         </div>
 
-        <Tabs.Root value={tab} onValueChange={(v) => setTab(v as ServiceCategory)} className="mx-auto mt-14 max-w-[900px]">
+        <Tabs.Root value={tab} onValueChange={(v) => setTab(v as PriceCategory)} className="mx-auto mt-14 max-w-[900px]">
           <Reveal>
-            <Tabs.List aria-label="Service categories" className="flex flex-wrap justify-center gap-2 border-b border-line pb-px">
+            <Tabs.List aria-label="Price categories" className="flex flex-wrap justify-center gap-1 border-b border-line pb-px sm:gap-2">
               {categories.map((c) => (
                 <Tabs.Trigger
                   key={c}
                   value={c}
-                  className={cn(
-                    "relative px-5 py-4 text-[12px] font-medium tracking-[0.22em] text-muted transition-colors hover:text-ink data-[state=active]:text-ink",
-                  )}
+                  className="relative px-3 py-4 text-[11px] font-medium tracking-[0.2em] text-muted transition-colors hover:text-ink data-[state=active]:text-ink sm:px-5 sm:text-[12px]"
                 >
-                  {categoryLabels[c].toUpperCase()}
+                  {priceCategoryLabels[c].toUpperCase()}
                   {tab === c && (
                     <motion.span layoutId="price-tab" className="absolute inset-x-3 -bottom-px h-0.5 bg-gold" transition={{ type: "spring", stiffness: 400, damping: 34 }} />
                   )}
@@ -55,7 +81,7 @@ export function Prices() {
                     key={c}
                     initial="hidden"
                     animate="show"
-                    variants={{ show: { transition: { staggerChildren: 0.05 } } }}
+                    variants={{ show: { transition: { staggerChildren: 0.04 } } }}
                     className="mt-6"
                   >
                     {items
@@ -73,27 +99,55 @@ export function Prices() {
                           </div>
                           <span aria-hidden className="mb-2 hidden flex-1 border-b border-dotted border-muted/40 sm:block" />
                           <span className="ml-auto shrink-0 text-right text-[15px] font-medium sm:ml-0">
-                            {p.showPrice ? (
-                              <>
-                                <span className="mr-1 text-[11px] tracking-[0.18em] text-muted">FROM</span>
-                                {formatNaira(p.priceFromKobo)}
-                              </>
-                            ) : (
-                              "Enquire"
-                            )}
+                            <PriceValue item={p} />
                           </span>
                         </motion.li>
                       ))}
                   </motion.ul>
                 )}
               </AnimatePresence>
+              {c === "retail" && (
+                <p className="mt-4 text-[13px] text-muted">Available to buy in the studio.</p>
+              )}
             </Tabs.Content>
           ))}
         </Tabs.Root>
 
+        <div className="mx-auto mt-16 grid max-w-[1100px] grid-cols-1 gap-px border border-line bg-line lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+          <div className="grid grid-cols-1 gap-px bg-line sm:grid-cols-2">
+            {policies.items.map((p, i) => {
+              const Icon = policyIcons[i % policyIcons.length];
+              return (
+                <Reveal key={p.title} delay={i * 0.06} className="flex gap-4 bg-bg p-6 lg:p-7">
+                  <Icon className="mt-0.5 size-5 shrink-0 text-gold-ink" aria-hidden />
+                  <div className="flex flex-col gap-1">
+                    <span className="text-[15px] font-medium">{p.title}</span>
+                    <span className="text-[14px] leading-relaxed text-muted">{p.body}</span>
+                  </div>
+                </Reveal>
+              );
+            })}
+          </div>
+          <Reveal delay={0.15} className="grain relative flex flex-col gap-6 bg-night p-7 text-cream lg:p-9">
+            <div className="flex items-center gap-3">
+              <Gift className="size-5 text-gold" aria-hidden />
+              <span className="text-[12px] font-medium tracking-[0.25em] text-gold">LOYALTY CARD</span>
+            </div>
+            <p className="font-display text-[28px] leading-tight">The more you glow, the more you save.</p>
+            <ul className="grid grid-cols-2 gap-x-6 gap-y-4">
+              {loyalty.map((l) => (
+                <li key={l.visit} className="flex flex-col border-t border-white/15 pt-3">
+                  <span className="font-display text-[26px] leading-none text-gold">{l.discount}</span>
+                  <span className="mt-1 text-[13px] text-cream/70">{l.visit}</span>
+                </li>
+              ))}
+            </ul>
+          </Reveal>
+        </div>
+
         <Reveal className="mt-12 flex justify-center">
           <a
-            href={whatsappLink("Hi Soria, could you send me your full price list?")}
+            href={whatsappLink("Hi Soria, I'd like to ask about a custom look.")}
             target="_blank"
             rel="noopener"
             className="inline-flex h-14 items-center bg-ink px-8 text-[12px] font-semibold tracking-[0.22em] text-bg transition-colors duration-300 hover:bg-gold hover:text-on-gold"
