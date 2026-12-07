@@ -1,0 +1,337 @@
+// Soria Beauty Studio. Money is always kobo (Int). Times are Africa/Lagos.
+// Public content falls back to src/content/site.ts if the DB is unreachable.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ---------- Auth ----------
+
+enum Role {
+  SUPER_ADMIN
+  ADMIN
+  STAFF // bookings inbox only
+}
+
+enum AuthTokenKind {
+  INVITE
+  RESET
+}
+
+model User {
+  id             String   @id @default(cuid())
+  email          String   @unique
+  name           String
+  passwordHash   String?  // null until an invite is accepted
+  role           Role     @default(STAFF)
+  active         Boolean  @default(true)
+  /// Bumped on password change, role change or deactivation to kill existing sessions.
+  sessionVersion Int      @default(1)
+  lastLoginAt    DateTime?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  authTokens       AuthToken[]
+  handledBookings  Booking[]     @relation("BookingHandledBy")
+  moderatedReviews Review[]      @relation("ReviewModeratedBy")
+  uploads          MediaAsset[]
+  activity         ActivityLog[]
+}
+
+model AuthToken {
+  id        String        @id @default(cuid())
+  userId    String
+  kind      AuthTokenKind
+  tokenHash String        @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime      @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, kind])
+}
+
+model LoginAttempt {
+  id        String   @id @default(cuid())
+  email     String
+  ipHash    String
+  success   Boolean
+  createdAt DateTime @default(now())
+
+  @@index([email, createdAt])
+  @@index([ipHash, createdAt])
+}
+
+model ActivityLog {
+  id        String   @id @default(cuid())
+  userId    String?
+  action    String // e.g. "price.update", "settings.bank.update"
+  entity    String?
+  entityId  String?
+  details   Json?
+  createdAt DateTime @default(now())
+
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([createdAt])
+}
+
+// ---------- Content ----------
+
+enum ServiceCategory {
+  lashes
+  brows
+  nails
+  hair
+  pedicure
+}
+
+enum PriceCategory {
+  lashes
+  brows
+  extras
+  nails
+  hair
+  retail
+}
+
+enum Pricing {
+  fixed
+  from
+  range
+}
+
+/// Service cards. The image comes from ImageSlot key `service:<slug>`.
+model Service {
+  id            String          @id @default(cuid())
+  slug          String          @unique
+  category      ServiceCategory
+  name          String
+  tagline       String
+  description   String
+  priceFromKobo Int
+  showPrice     Boolean         @default(true)
+  durationMins  Int
+  visible       Boolean         @default(true)
+  sortOrder     Int             @default(0)
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+}
+
+model PriceItem {
+  id           String        @id @default(cuid())
+  category     PriceCategory
+  name         String
+  note         String?
+  pricing      Pricing       @default(fixed)
+  priceKobo    Int
+  priceMaxKobo Int?
+  showPrice    Boolean       @default(true)
+  visible      Boolean       @default(true)
+  /// Can be picked in the booking dialog. Retail items are not bookable.
+  bookable     Boolean       @default(true)
+  sortOrder    Int           @default(0)
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+
+  bookingItems BookingItem[]
+
+  @@index([category, sortOrder])
+}
+
+model TrainingCourse {
+  id         String   @id @default(cuid())
+  name       String
+  duration   String
+  feeKobo    Int
+  nextIntake String
+  includes   String[]
+  visible    Boolean  @default(true)
+  sortOrder  Int      @default(0)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
+
+enum ReviewSource {
+  ADMIN // added by the studio (incl. screenshot reviews)
+  CUSTOMER // submitted on the site, needs moderation
+}
+
+enum ReviewStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+model Review {
+  id            String       @id @default(cuid())
+  source        ReviewSource
+  status        ReviewStatus @default(PENDING)
+  author        String
+  service       String?
+  body          String
+  rating        Int
+  imageAssetId  String?
+  sortOrder     Int          @default(0)
+  ipHash        String?
+  moderatedById String?
+  moderatedAt   DateTime?
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+
+  image       MediaAsset? @relation(fields: [imageAssetId], references: [id], onDelete: SetNull)
+  moderatedBy User?       @relation("ReviewModeratedBy", fields: [moderatedById], references: [id], onDelete: SetNull)
+
+  @@index([status, sortOrder])
+}
+
+// ---------- Images ----------
+
+/// An uploaded Cloudinary image.
+model MediaAsset {
+  id           String   @id @default(cuid())
+  publicId     String   @unique
+  url          String
+  width        Int
+  height       Int
+  bytes        Int
+  format       String
+  uploadedById String?
+  createdAt    DateTime @default(now())
+
+  uploadedBy User?       @relation(fields: [uploadedById], references: [id], onDelete: SetNull)
+  slots      ImageSlot[]
+  reviews    Review[]
+}
+
+/// Override for a site image. Keys and bundled defaults live in src/content/images.ts
+/// (hero, story-1, story-2, training, service:<slug>, gallery-1..gallery-9).
+/// No row, or a null asset, means the default photo is shown.
+model ImageSlot {
+  key       String   @id
+  assetId   String?
+  alt       String?
+  /// Gallery caption (e.g. "Lashes"). Unused by non-gallery slots.
+  label     String?
+  updatedAt DateTime @updatedAt
+
+  asset MediaAsset? @relation(fields: [assetId], references: [id], onDelete: SetNull)
+}
+
+// ---------- Bookings ----------
+
+enum BookingStatus {
+  NEW
+  CONFIRMED
+  DONE
+  NO_SHOW
+  CANCELLED
+}
+
+enum DepositStatus {
+  UNPAID
+  CLAIMED // client says they paid, proof on WhatsApp
+  RECEIVED // studio confirmed the money arrived
+  REFUNDED
+}
+
+model Booking {
+  id              String        @id @default(cuid())
+  /// Short code shown in the WhatsApp message, e.g. SOR-4821.
+  reference       String        @unique
+  name            String
+  phone           String
+  date            DateTime      @db.Date
+  startHour       Int
+  totalKobo       Int
+  /// True when any item is price-on-enquiry, so the total is a minimum.
+  totalIsMinimum  Boolean       @default(false)
+  depositPercent  Int
+  depositKobo     Int
+  note            String?
+  status          BookingStatus @default(NEW)
+  depositStatus   DepositStatus @default(UNPAID)
+  staffNote       String?
+  handledById     String?
+  ipHash          String?
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  handledBy User?         @relation("BookingHandledBy", fields: [handledById], references: [id], onDelete: SetNull)
+  items     BookingItem[]
+
+  @@index([date, startHour])
+  @@index([status, createdAt])
+  @@index([phone])
+}
+
+/// Snapshot of a price item at booking time, so later price edits never change old bookings.
+model BookingItem {
+  id           String        @id @default(cuid())
+  bookingId    String
+  priceItemId  String?
+  category     PriceCategory
+  name         String
+  pricing      Pricing
+  priceKobo    Int
+  priceMaxKobo Int?
+  showPrice    Boolean
+
+  booking   Booking    @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  priceItem PriceItem? @relation(fields: [priceItemId], references: [id], onDelete: SetNull)
+
+  @@index([bookingId])
+}
+
+// ---------- Business settings ----------
+
+/// Singleton row (id = 1).
+model BusinessSettings {
+  id              Int      @id @default(1)
+  name            String
+  shortName       String
+  tagline         String
+  description     String
+  owner           String
+  ownerAlias      String
+  phoneDisplay    String
+  phoneE164       String
+  whatsapp        String
+  email           String?
+  instagram       String
+  instagramHandle String
+  tiktok          String
+  tiktokHandle    String
+  tiktokLikes     String
+  addressLines    String[]
+  mapQuery        String
+  lat             Float
+  lng             Float
+  mapUrl          String
+  areaServed      String[]
+  bankName        String
+  accountNumber   String
+  accountName     String
+  depositPercent  Int
+  firstHour       Int
+  lastHour        Int
+  daysAhead       Int
+  /// Where new-booking emails go. Null = no email.
+  notifyEmail     String?
+  updatedAt       DateTime @updatedAt
+}
+
+/// One row per weekday, 0 = Sunday .. 6 = Saturday.
+model OpeningHours {
+  weekday   Int     @id
+  /// Minutes after midnight, e.g. 480 = 8:00am.
+  opensMin  Int
+  closesMin Int
+  closed    Boolean @default(false)
+}
