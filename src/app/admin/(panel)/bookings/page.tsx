@@ -4,9 +4,16 @@ import { BookingControls } from "@/components/admin/bookings";
 import { buttonClass, inputClass } from "@/components/admin/styles";
 import { booking as bookingSettings } from "@/content/site";
 import type { Prisma } from "@/generated/prisma/client";
-import { hourLabel, itemPriceLabel, studioNow } from "@/lib/booking";
+import { hourLabel, itemPriceLabel } from "@/lib/booking";
 import { formatPhone } from "@/lib/phone";
 import { cn, formatNaira } from "@/lib/utils";
+import {
+  type BookingFilter,
+  bookingFilters,
+  bookingFilterWhere,
+  isBookingFilter,
+  studioToday,
+} from "@/server/admin/booking-filters";
 import { ANY_ROLE, requireRole } from "@/server/auth/session";
 import { getDb } from "@/server/db";
 
@@ -41,11 +48,13 @@ export default async function BookingsPage({ searchParams }: PageProps<"/admin/b
   const sp = await searchParams;
   const view: View = typeof sp.view === "string" && sp.view in views ? (sp.view as View) : "upcoming";
   const q = typeof sp.q === "string" ? sp.q.trim().slice(0, 60) : "";
+  // A quick filter (from the overview tiles) replaces the view tabs.
+  const filter: BookingFilter | null = isBookingFilter(sp.filter) ? sp.filter : null;
 
-  const today = new Date(`${studioNow(bookingSettings.timeZone).date}T00:00:00Z`);
-  const where: Prisma.BookingWhereInput = {};
-  if (view === "upcoming") Object.assign(where, { date: { gte: today }, status: { not: "CANCELLED" } });
-  if (view === "past") where.date = { lt: today };
+  const today = studioToday();
+  const where: Prisma.BookingWhereInput = filter ? bookingFilterWhere(filter, today) : {};
+  if (!filter && view === "upcoming") Object.assign(where, { date: { gte: today }, status: { not: "CANCELLED" } });
+  if (!filter && view === "past") where.date = { lt: today };
   if (q) {
     const digits = q.replace(/\D/g, "");
     where.OR = [
@@ -59,7 +68,7 @@ export default async function BookingsPage({ searchParams }: PageProps<"/admin/b
   const bookings = await getDb().booking.findMany({
     where,
     orderBy:
-      view === "upcoming"
+      filter || view === "upcoming"
         ? [{ date: "asc" }, { startHour: "asc" }]
         : view === "past"
           ? [{ date: "desc" }, { startHour: "desc" }]
@@ -87,10 +96,10 @@ export default async function BookingsPage({ searchParams }: PageProps<"/admin/b
             <Link
               key={v}
               href={`/admin/bookings?view=${v}${q ? `&q=${encodeURIComponent(q)}` : ""}`}
-              aria-current={v === view ? "page" : undefined}
+              aria-current={!filter && v === view ? "page" : undefined}
               className={cn(
                 "flex h-10 items-center px-4 text-[15px] transition-colors",
-                v === view ? "bg-accent text-on-accent" : "border border-line hover:border-accent",
+                !filter && v === view ? "bg-accent text-on-accent" : "border border-line hover:border-accent",
               )}
             >
               {views[v]}
@@ -99,6 +108,7 @@ export default async function BookingsPage({ searchParams }: PageProps<"/admin/b
         </nav>
         <form action="/admin/bookings" className="flex gap-2">
           <input type="hidden" name="view" value={view} />
+          {filter && <input type="hidden" name="filter" value={filter} />}
           <input
             name="q"
             defaultValue={q}
@@ -112,9 +122,18 @@ export default async function BookingsPage({ searchParams }: PageProps<"/admin/b
         </form>
       </div>
 
+      {filter && (
+        <p className="-mt-4 text-[15px] text-muted">
+          Showing: <span className="text-ink">{bookingFilters[filter]}</span> ·{" "}
+          <Link href={`/admin/bookings${q ? `?q=${encodeURIComponent(q)}` : ""}`} className="underline underline-offset-4 hover:text-accent-ink">
+            Show all
+          </Link>
+        </p>
+      )}
+
       {bookings.length === 0 ? (
         <p className="border-y border-line py-10 text-center text-[15px] text-muted">
-          {q ? `No bookings match "${q}".` : view === "upcoming" ? "No upcoming bookings." : "No bookings yet."}
+          {q ? `No bookings match "${q}".` : filter ? `Nothing here right now.` : view === "upcoming" ? "No upcoming bookings." : "No bookings yet."}
         </p>
       ) : (
         <ul className="flex flex-col divide-y divide-line border-y border-line">
