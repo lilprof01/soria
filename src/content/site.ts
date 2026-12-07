@@ -1,3 +1,5 @@
+import { defaultImage, type ImageDefault, type ImageKey } from "./images";
+
 export type ServiceCategory = "lashes" | "brows" | "nails" | "hair" | "pedicure";
 
 export type Service = {
@@ -29,6 +31,8 @@ export type PriceItem = {
   priceMaxKobo?: number;
   showPrice: boolean;
   visible: boolean;
+  /** Can be picked in the booking dialog. Retail items are not bookable. */
+  bookable: boolean;
   sortOrder: number;
 };
 
@@ -60,6 +64,9 @@ export type GalleryImage = {
 };
 
 export type OpeningHours = { days: string; hours: string };
+
+/** One row per weekday, 0 = Sunday .. 6 = Saturday. Minutes after midnight (480 = 8:00am). */
+export type DayHours = { weekday: number; opensMin: number; closesMin: number; closed: boolean };
 
 export const business = {
   name: "Soria Beauty Studio",
@@ -114,6 +121,24 @@ export const booking = {
   depositPercent: 50,
 };
 
+export type Business = typeof business;
+export type Payment = typeof payment;
+export type BookingSettings = typeof booking;
+
+/** Everything the public pages read that the back office can edit. Built by src/server/content. */
+export type SiteContent = {
+  business: Business;
+  openingHours: DayHours[];
+  payment: Payment;
+  booking: BookingSettings;
+  services: Service[];
+  priceList: PriceItem[];
+  trainingCourses: TrainingCourse[];
+  reviews: Review[];
+  gallery: GalleryImage[];
+  images: Record<ImageKey, ImageDefault>;
+};
+
 export const categoryLabels: Record<ServiceCategory, string> = {
   lashes: "Lashes",
   brows: "Brows",
@@ -134,7 +159,7 @@ export const services: Service[] = [
     priceFromKobo: 1_400_000,
     showPrice: true,
     durationMins: 120,
-    image: "/images/stock/lash-d.jpg",
+    image: defaultImage("service:lash-extensions").src,
     visible: true,
     sortOrder: 1,
   },
@@ -149,7 +174,7 @@ export const services: Service[] = [
     priceFromKobo: 1_800_000,
     showPrice: true,
     durationMins: 45,
-    image: "/images/stock/brow-a.jpg",
+    image: defaultImage("service:brow-artistry").src,
     visible: true,
     sortOrder: 2,
   },
@@ -164,7 +189,7 @@ export const services: Service[] = [
     priceFromKobo: 3_500_000,
     showPrice: true,
     durationMins: 150,
-    image: "/images/stock/brow-c.jpg",
+    image: defaultImage("service:semi-permanent-brows").src,
     visible: true,
     sortOrder: 3,
   },
@@ -179,7 +204,7 @@ export const services: Service[] = [
     priceFromKobo: 0,
     showPrice: false,
     durationMins: 20,
-    image: "/images/stock/eye-a.jpg",
+    image: defaultImage("service:strip-lashes").src,
     visible: true,
     sortOrder: 4,
   },
@@ -193,7 +218,7 @@ export const services: Service[] = [
     priceFromKobo: 700_000,
     showPrice: true,
     durationMins: 75,
-    image: "/images/stock/nail-b.jpg",
+    image: defaultImage("service:nails").src,
     visible: true,
     sortOrder: 5,
   },
@@ -208,7 +233,7 @@ export const services: Service[] = [
     priceFromKobo: 1_000_000,
     showPrice: true,
     durationMins: 180,
-    image: "/images/stock/hair-b.jpg",
+    image: defaultImage("service:hair").src,
     visible: true,
     sortOrder: 6,
   },
@@ -223,7 +248,7 @@ export const services: Service[] = [
     priceFromKobo: 1_000_000,
     showPrice: true,
     durationMins: 60,
-    image: "/images/stock/pedi-a.jpg",
+    image: defaultImage("service:pedicure").src,
     visible: true,
     sortOrder: 7,
   },
@@ -255,6 +280,7 @@ const price = (
   priceMaxKobo: Array.isArray(naira) ? naira[1] * 100 : undefined,
   showPrice: true,
   visible: true,
+  bookable: category !== "retail",
   sortOrder: ++order,
 });
 
@@ -388,42 +414,12 @@ export const reviews: Review[] = [
   },
 ];
 
-export const gallery: GalleryImage[] = [
-  {
-    id: "g1",
-    src: "/images/stock/lash-c.jpg",
-    alt: "Lash extension application close-up",
-    label: "Lashes",
-  },
-  {
-    id: "g2",
-    src: "/images/stock/hero-b.jpg",
-    alt: "Glowing portrait with defined lashes",
-    label: "Glam",
-  },
-  {
-    id: "g3",
-    src: "/images/stock/brow-b.jpg",
-    alt: "Side profile with sculpted brows",
-    label: "Brows",
-  },
-  { id: "g4", src: "/images/stock/nail-a.jpg", alt: "Manicure in progress", label: "Nails" },
-  {
-    id: "g5",
-    src: "/images/stock/eye-b.jpg",
-    alt: "Closed eye with full lash set",
-    label: "Lashes",
-  },
-  { id: "g6", src: "/images/stock/hair-a.jpg", alt: "Textured braids detail", label: "Hair" },
-  {
-    id: "g7",
-    src: "/images/stock/makeup-a.jpg",
-    alt: "Model during a beauty session",
-    label: "Studio",
-  },
-  { id: "g8", src: "/images/stock/pedi-b.jpg", alt: "Pedicure polish detail", label: "Pedicure" },
-  { id: "g9", src: "/images/stock/hero-c.jpg", alt: "Portrait with natural brows", label: "Brows" },
-];
+export const galleryLabels = ["Lashes", "Glam", "Brows", "Nails", "Lashes", "Hair", "Studio", "Pedicure", "Brows"];
+
+export const gallery: GalleryImage[] = galleryLabels.map((label, i) => {
+  const { src, alt } = defaultImage(`gallery-${i + 1}` as ImageKey);
+  return { id: `g${i + 1}`, src, alt, label };
+});
 
 export const story = {
   heading: "The hands behind the detail.",
@@ -431,7 +427,7 @@ export const story = {
     "Soria Beauty Studio is the work of Ibuoye Omoseeke Omowunmi, known to her clients simply as Soria. What started with lashes has grown into a one-stop studio for the details that make you feel put together.",
     "Every appointment starts with a conversation about the look you want, then gets the time and precision it deserves. No rushing, no copy-paste sets, just beauty that suits you.",
   ],
-  images: ["/images/stock/makeup-b.jpg", "/images/stock/lash-b.jpg"],
+  images: [defaultImage("story-1").src, defaultImage("story-2").src],
 };
 
 export const experienceSteps = [

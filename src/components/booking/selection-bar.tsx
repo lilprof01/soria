@@ -8,9 +8,9 @@ import { formatNaira } from "@/lib/utils";
 
 /** Sticky bar that appears once services are selected from the price list. */
 export function SelectionBar({ hidden }: { hidden: boolean }) {
-  const { selected, clear, openBooking } = useBooking();
-  const items = itemsFromIds(selected);
-  const q = quote(items);
+  const { items: bookable, config, selected, clear, openBooking } = useBooking();
+  const items = itemsFromIds(bookable, selected);
+  const q = quote(items, config.booking.depositPercent);
   const show = items.length > 0 && !hidden;
 
   return (

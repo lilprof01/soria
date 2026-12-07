@@ -1,6 +1,5 @@
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
-import { business } from "@/content/site";
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -16,7 +15,8 @@ export function formatNaira(kobo: number) {
   return naira.format(kobo / 100);
 }
 
-export function whatsappLink(message?: string) {
+/** `number` is the studio WhatsApp number in international format without "+" (business.whatsapp). */
+export function whatsappLink(number: string, message?: string) {
   const text = message ?? `Hi Soria, I'd like to book an appointment.`;
-  return `https://wa.me/${business.whatsapp}?text=${encodeURIComponent(text)}`;
+  return `https://wa.me/${number}?text=${encodeURIComponent(text)}`;
 }

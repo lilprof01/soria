@@ -1,5 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
+import { cacheLife } from "next/cache";
 import { ImageResponse } from "next/og";
 import { business } from "@/content/site";
 
@@ -7,8 +8,16 @@ export const alt = `${business.name}: lash extensions, brows, nails and hair in 
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
+/** Cached so the image stays prerendered under Cache Components (file reads are uncached IO). */
+async function italianaFont() {
+  "use cache";
+  cacheLife("max");
+  const file = await readFile(join(process.cwd(), "src/assets/fonts/Italiana-Regular.ttf"));
+  return file.buffer.slice(file.byteOffset, file.byteOffset + file.byteLength) as ArrayBuffer;
+}
+
 export default async function Image() {
-  const italiana = await readFile(join(process.cwd(), "src/assets/fonts/Italiana-Regular.ttf"));
+  const italiana = await italianaFont();
 
   return new ImageResponse(
     <div

@@ -3,9 +3,16 @@
 import { createContext, useCallback, useContext, useMemo, useState } from "react";
 import { BookingDialog } from "@/components/booking/booking-dialog";
 import { SelectionBar } from "@/components/booking/selection-bar";
-import type { PriceCategory } from "@/content/site";
+import type { PriceCategory, PriceItem, SiteContent } from "@/content/site";
+import { bookableItems, type BookingConfig } from "@/lib/booking";
+
+/** Studio settings and prices the booking engine needs, read on the server (src/server/content). */
+export type BookingContent = Pick<SiteContent, "booking" | "payment" | "priceList"> & { whatsapp: string };
 
 type BookingContextValue = {
+  /** Bookable price items in display order. */
+  items: PriceItem[];
+  config: BookingConfig;
   selected: string[];
   isSelected: (id: string) => boolean;
   toggle: (id: string) => void;
@@ -23,7 +30,16 @@ export function useBooking() {
   return ctx;
 }
 
-export function BookingProvider({ children }: { children: React.ReactNode }) {
+export function BookingProvider({
+  content,
+  children,
+}: {
+  content: BookingContent;
+  children: React.ReactNode;
+}) {
+  const { booking, payment, priceList, whatsapp } = content;
+  const items = useMemo(() => bookableItems(priceList), [priceList]);
+  const config = useMemo<BookingConfig>(() => ({ booking, payment, whatsapp }), [booking, payment, whatsapp]);
   const [selected, setSelected] = useState<string[]>([]);
   const [open, setOpen] = useState(false);
   const [category, setCategory] = useState<PriceCategory | undefined>();
@@ -41,6 +57,8 @@ export function BookingProvider({ children }: { children: React.ReactNode }) {
 
   const value = useMemo<BookingContextValue>(
     () => ({
+      items,
+      config,
       selected,
       isSelected: (id) => selected.includes(id),
       toggle,
@@ -48,7 +66,7 @@ export function BookingProvider({ children }: { children: React.ReactNode }) {
       clear,
       openBooking,
     }),
-    [selected, toggle, remove, clear, openBooking],
+    [items, config, selected, toggle, remove, clear, openBooking],
   );
 
   return (

@@ -6,10 +6,9 @@ import { useLenis } from "lenis/react";
 import { ArrowRight, Check, ChevronDown, Copy, Landmark, Plus, X } from "lucide-react";
 import { WhatsAppIcon } from "@/components/icons";
 import { useBooking } from "@/components/booking/booking-provider";
-import { booking, payment, priceCategoryLabels, type PriceCategory } from "@/content/site";
+import { priceCategoryLabels, type PriceCategory, type PriceItem } from "@/content/site";
 import {
   bookableDates,
-  bookableItems,
   bookingWhatsappLink,
   dateParts,
   hourLabel,
@@ -22,9 +21,9 @@ import {
 } from "@/lib/booking";
 import { cn, formatNaira } from "@/lib/utils";
 
-const pickerCategories = (Object.keys(priceCategoryLabels) as PriceCategory[]).filter((c) =>
-  bookableItems.some((p) => p.category === c),
-);
+/** Price-list groups that have at least one bookable item. */
+const pickerCategoriesFor = (bookable: PriceItem[]) =>
+  (Object.keys(priceCategoryLabels) as PriceCategory[]).filter((c) => bookable.some((p) => p.category === c));
 
 const label = "text-[11px] font-medium tracking-[0.24em] text-accent-ink uppercase";
 
@@ -67,10 +66,12 @@ function BookingFlow({
   initialCategory?: PriceCategory;
   onClose: () => void;
 }) {
-  const { selected, toggle, remove, clear } = useBooking();
-  const items = itemsFromIds(selected);
-  const q = quote(items);
-  const dates = useMemo(() => bookableDates(), []);
+  const { items: bookableItems, config, selected, toggle, remove, clear } = useBooking();
+  const { booking } = config;
+  const pickerCategories = useMemo(() => pickerCategoriesFor(bookableItems), [bookableItems]);
+  const items = itemsFromIds(bookableItems, selected);
+  const q = quote(items, booking.depositPercent);
+  const dates = useMemo(() => bookableDates(booking), [booking]);
 
   const [pickerOpen, setPickerOpen] = useState(selected.length === 0 || Boolean(initialCategory));
   const [category, setCategory] = useState<PriceCategory>(initialCategory ?? pickerCategories[0]);
@@ -86,7 +87,7 @@ function BookingFlow({
     bodyRef.current?.scrollTo({ top: 0 });
   }, [step]);
 
-  const slotOk = dateKey !== null && hour !== null && isSlotOpen(dateKey, hour);
+  const slotOk = dateKey !== null && hour !== null && isSlotOpen(booking, dateKey, hour);
   const ready = items.length > 0 && slotOk && name.trim().length > 1;
   const missing = [
     items.length === 0 && "a service",
@@ -128,7 +129,7 @@ function BookingFlow({
 
       <div ref={bodyRef} data-lenis-prevent className="flex-1 overflow-y-auto overscroll-contain">
         {step === "sent" && details ? (
-          <SentPanel href={bookingWhatsappLink(details)} />
+          <SentPanel href={bookingWhatsappLink(details, config)} />
         ) : step === "pay" && details ? (
           <PaymentPanel
             details={details}
@@ -269,8 +270,8 @@ function BookingFlow({
                 <p className="text-[14px] text-muted">Pick a date to see times.</p>
               ) : (
                 <div className="grid grid-cols-4 gap-2 sm:grid-cols-6">
-                  {slotHours.map((h) => {
-                    const openSlot = isSlotOpen(dateKey, h);
+                  {slotHours(booking).map((h) => {
+                    const openSlot = isSlotOpen(booking, dateKey, h);
                     const on = h === hour && openSlot;
                     return (
                       <button
@@ -341,7 +342,7 @@ function BookingFlow({
         ) : step === "pay" && details ? (
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-[1fr_1.6fr]">
             <a
-              href={bookingWhatsappLink(details)}
+              href={bookingWhatsappLink(details, config)}
               target="_blank"
               rel="noopener"
               onClick={() => setStep("sent")}
@@ -418,6 +419,7 @@ function PaymentPanel({
   depositKobo: number | null;
   isMinimum: boolean;
 }) {
+  const { booking, payment } = useBooking().config;
   return (
     <div className="flex flex-col gap-6 px-5 py-7 sm:px-8">
       <p className="text-[15px] leading-relaxed text-muted">

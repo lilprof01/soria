@@ -2,7 +2,7 @@ import Image from "next/image";
 import { ArrowUpRight } from "lucide-react";
 import { Reveal, SplitWords } from "@/components/motion";
 import { BookButton } from "@/components/booking/book-button";
-import { services, type PriceCategory, type ServiceCategory } from "@/content/site";
+import type { PriceCategory, Service, ServiceCategory } from "@/content/site";
 import { formatNaira } from "@/lib/utils";
 
 const pickerCategory: Record<ServiceCategory, PriceCategory> = {
@@ -20,7 +20,7 @@ function durationLabel(mins: number) {
   return m ? `${h}h ${m}m` : `${h}h`;
 }
 
-export function Services() {
+export function Services({ services }: { services: Service[] }) {
   const list = services.filter((s) => s.visible).sort((a, b) => a.sortOrder - b.sortOrder);
 
   return (

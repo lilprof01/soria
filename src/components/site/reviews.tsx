@@ -1,8 +1,16 @@
 import { Star } from "lucide-react";
 import { Reveal, SplitWords } from "@/components/motion";
-import { business, reviews } from "@/content/site";
+import type { Review } from "@/content/site";
 
-export function Reviews() {
+export function Reviews({
+  reviews,
+  tiktokLikes,
+  tiktokHandle,
+}: {
+  reviews: Review[];
+  tiktokLikes: string;
+  tiktokHandle: string;
+}) {
   const list = reviews.filter((r) => r.visible);
   const row = [...list, ...list];
   return (
@@ -13,7 +21,7 @@ export function Reviews() {
           <SplitWords text="Loved in Sango Ota and beyond." />
         </h2>
         <Reveal delay={0.15} as="p" className="text-[15px] tracking-[0.08em] text-muted">
-          {business.tiktokLikes} likes on TikTok · {business.tiktokHandle}
+          {tiktokLikes} likes on TikTok · {tiktokHandle}
         </Reveal>
       </div>
 

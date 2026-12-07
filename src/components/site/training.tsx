@@ -1,15 +1,24 @@
 import Image from "next/image";
 import { ArrowUpRight, Check } from "lucide-react";
 import { Parallax, Reveal, SplitWords } from "@/components/motion";
-import { trainingCourses } from "@/content/site";
+import type { ImageDefault } from "@/content/images";
+import type { TrainingCourse } from "@/content/site";
 import { formatNaira, whatsappLink } from "@/lib/utils";
 
-export function Training() {
+export function Training({
+  trainingCourses,
+  image,
+  whatsapp,
+}: {
+  trainingCourses: TrainingCourse[];
+  image: ImageDefault;
+  whatsapp: string;
+}) {
   const courses = trainingCourses.filter((c) => c.visible).sort((a, b) => a.sortOrder - b.sortOrder);
   return (
     <section id="training" className="grain relative overflow-hidden bg-night py-24 text-cream lg:py-36">
       <Parallax className="!absolute inset-0 opacity-25" distance={120}>
-        <Image src="/images/stock/train-a.jpg" alt="" fill sizes="100vw" className="object-cover" />
+        <Image src={image.src} alt={image.alt} fill sizes="100vw" className="object-cover" />
       </Parallax>
       <div className="absolute inset-0 bg-gradient-to-b from-night via-night/85 to-night" />
 
@@ -48,7 +57,7 @@ export function Training() {
                   <span className="text-[12px] tracking-[0.12em] text-cream/60">Next intake · {c.nextIntake}</span>
                 </div>
                 <a
-                  href={whatsappLink(`Hi Soria, I'm interested in the ${c.name}. Could you send me the details?`)}
+                  href={whatsappLink(whatsapp, `Hi Soria, I'm interested in the ${c.name}. Could you send me the details?`)}
                   target="_blank"
                   rel="noopener"
                   aria-label={`Enquire about ${c.name}`}

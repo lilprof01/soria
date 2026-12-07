@@ -1,3 +1,4 @@
+import { BookingProvider } from "@/components/booking/booking-provider";
 import { Experience } from "@/components/site/experience";
 import { Faq } from "@/components/site/faq";
 import { FloatingWhatsApp } from "@/components/site/floating-whatsapp";
@@ -14,30 +15,50 @@ import { Story } from "@/components/site/story";
 import { Training } from "@/components/site/training";
 import { Visit } from "@/components/site/visit";
 import { homeJsonLd } from "@/lib/structured-data";
+import { getSiteContent } from "@/server/content";
 
-const jsonLd = JSON.stringify(homeJsonLd()).replace(/</g, "\\u003c");
+/** Prerendered: every read in getSiteContent is "use cache" (DB, or site.ts on failure). */
+export default async function Home() {
+  const content = await getSiteContent();
+  const { business, booking, payment, priceList, images } = content;
+  const jsonLd = JSON.stringify(homeJsonLd(content)).replace(/</g, "\\u003c");
 
-export default function Home() {
   return (
-    <>
+    <BookingProvider content={{ booking, payment, priceList, whatsapp: business.whatsapp }}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd }} />
-      <SiteHeader />
+      <SiteHeader name={business.name} instagram={business.instagram} tiktok={business.tiktok} />
       <main>
-        <Hero />
-        <Marquee />
-        <Services />
-        <Story />
+        <Hero tagline={business.tagline} tiktokLikes={business.tiktokLikes} image={images.hero} />
+        <Marquee services={content.services} />
+        <Services services={content.services} />
+        <Story owner={business.owner} images={[images["story-1"], images["story-2"]]} />
         <Experience />
-        <Gallery />
-        <Prices />
-        <Training />
-        <Reviews />
+        <Gallery
+          gallery={content.gallery}
+          instagram={business.instagram}
+          instagramHandle={business.instagramHandle}
+        />
+        <Prices
+          priceList={priceList}
+          depositPercent={booking.depositPercent}
+          whatsapp={business.whatsapp}
+        />
+        <Training
+          trainingCourses={content.trainingCourses}
+          image={images.training}
+          whatsapp={business.whatsapp}
+        />
+        <Reviews
+          reviews={content.reviews}
+          tiktokLikes={business.tiktokLikes}
+          tiktokHandle={business.tiktokHandle}
+        />
         <Faq />
-        <Visit />
+        <Visit business={business} />
       </main>
-      <SiteFooter />
-      <FloatingWhatsApp />
+      <SiteFooter business={business} />
+      <FloatingWhatsApp whatsapp={business.whatsapp} />
       <ScrollToTop />
-    </>
+    </BookingProvider>
   );
 }

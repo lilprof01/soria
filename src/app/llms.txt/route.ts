@@ -1,20 +1,13 @@
-import {
-  booking,
-  business,
-  faqs,
-  loyalty,
-  policies,
-  priceCategoryLabels,
-  priceList,
-  services,
-  type PriceCategory,
-} from "@/content/site";
+import { faqs, loyalty, policies, priceCategoryLabels, type PriceCategory } from "@/content/site";
 import { hourLabel, itemPriceLabel } from "@/lib/booking";
+import { getSiteContent } from "@/server/content";
 
-export const dynamic = "force-static";
-
-/** Plain-text facts for AI answer engines (https://llmstxt.org). Built from site content. */
-export function GET() {
+/**
+ * Plain-text facts for AI answer engines (https://llmstxt.org). Built from site content.
+ * Prerendered: every read inside getSiteContent is "use cache".
+ */
+export async function GET() {
+  const { business, booking, priceList, services } = await getSiteContent();
   const prices = priceList.filter((p) => p.visible).sort((a, b) => a.sortOrder - b.sortOrder);
   const categories = (Object.keys(priceCategoryLabels) as PriceCategory[]).filter((c) =>
     prices.some((p) => p.category === c),

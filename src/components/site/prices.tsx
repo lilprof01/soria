@@ -7,11 +7,9 @@ import { BadgeCheck, CalendarClock, Check, Gift, Plus, ShieldCheck, Wallet } fro
 import { useBooking } from "@/components/booking/booking-provider";
 import { Reveal, SplitWords } from "@/components/motion";
 import {
-  booking,
   loyalty,
   policies,
   priceCategoryLabels,
-  priceList,
   type PriceCategory,
   type PriceItem,
 } from "@/content/site";
@@ -38,7 +36,15 @@ function PriceValue({ item }: { item: PriceItem }) {
   );
 }
 
-export function Prices() {
+export function Prices({
+  priceList,
+  depositPercent,
+  whatsapp,
+}: {
+  priceList: PriceItem[];
+  depositPercent: number;
+  whatsapp: string;
+}) {
   const items = priceList.filter((p) => p.visible);
   const categories = (Object.keys(priceCategoryLabels) as PriceCategory[]).filter((c) =>
     items.some((p) => p.category === c),
@@ -63,7 +69,7 @@ export function Prices() {
             className="max-w-[520px] text-[17px] leading-relaxed text-muted"
           >
             Soria&apos;s current prices for lashes, brows, nails and hair in Sango Ota. Prices are
-            fixed. Tap + to add services, then book a date and time. A {booking.depositPercent}%
+            fixed. Tap + to add services, then book a date and time. A {depositPercent}%
             deposit locks in your appointment.
           </Reveal>
         </div>
@@ -137,7 +143,7 @@ export function Prices() {
                       <span className="ml-auto shrink-0 text-right text-[15px] font-medium sm:ml-0">
                         <PriceValue item={p} />
                       </span>
-                      {c !== "retail" && (
+                      {p.bookable && (
                         <button
                           type="button"
                           onClick={() => toggle(p.id)}
@@ -210,7 +216,7 @@ export function Prices() {
 
         <Reveal className="mt-12 flex justify-center">
           <a
-            href={whatsappLink("Hi Soria, I'd like to ask about a custom look.")}
+            href={whatsappLink(whatsapp, "Hi Soria, I'd like to ask about a custom look.")}
             target="_blank"
             rel="noopener"
             className="inline-flex h-14 items-center bg-ink px-8 text-[12px] font-semibold tracking-[0.22em] text-bg transition-colors duration-300 hover:bg-accent hover:text-on-accent"

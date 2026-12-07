@@ -1,6 +1,6 @@
-import { services } from "@/content/site";
+import type { Service } from "@/content/site";
 
-export function Marquee() {
+export function Marquee({ services }: { services: Service[] }) {
   const names = [...services.filter((s) => s.visible).map((s) => s.name), "Beauty training"];
   const row = [...names, ...names];
   return (

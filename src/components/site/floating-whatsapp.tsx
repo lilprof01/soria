@@ -6,7 +6,7 @@ import { WhatsAppIcon } from "@/components/icons";
 import { useBooking } from "@/components/booking/booking-provider";
 import { whatsappLink } from "@/lib/utils";
 
-export function FloatingWhatsApp() {
+export function FloatingWhatsApp({ whatsapp }: { whatsapp: string }) {
   const { scrollY } = useScroll();
   const [show, setShow] = useState(false);
   useMotionValueEvent(scrollY, "change", (y) => setShow(y > 500));
@@ -17,7 +17,7 @@ export function FloatingWhatsApp() {
     <AnimatePresence>
       {show && selected.length === 0 && (
         <motion.a
-          href={whatsappLink()}
+          href={whatsappLink(whatsapp)}
           target="_blank"
           rel="noopener"
           aria-label="Chat on WhatsApp"

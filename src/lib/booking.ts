@@ -1,22 +1,25 @@
-import { booking, payment, priceList, type PriceItem } from "@/content/site";
+import type { BookingSettings, Payment, PriceItem } from "@/content/site";
 import { formatNaira, whatsappLink } from "@/lib/utils";
 
+/**
+ * Booking maths. Pure functions: settings and the price list are passed in (they come
+ * from the DB via src/server/content, see BookingProvider), never imported from site.ts.
+ */
+
 /** Price items a customer can book (everything except the in-studio shop). */
-export const bookableItems = priceList
-  .filter((p) => p.visible && p.category !== "retail")
-  .sort((a, b) => a.sortOrder - b.sortOrder);
+export function bookableItems(priceList: PriceItem[]) {
+  return priceList.filter((p) => p.visible && p.bookable).sort((a, b) => a.sortOrder - b.sortOrder);
+}
 
-const byId = new Map(bookableItems.map((p) => [p.id, p]));
-
-export function itemsFromIds(ids: string[]): PriceItem[] {
+export function itemsFromIds(items: PriceItem[], ids: string[]): PriceItem[] {
+  const byId = new Map(items.map((p) => [p.id, p]));
   return ids.map((id) => byId.get(id)).filter((p): p is PriceItem => Boolean(p));
 }
 
 /** Hourly start times, e.g. [8, 9, ..., 19]. */
-export const slotHours = Array.from(
-  { length: booking.lastHour - booking.firstHour + 1 },
-  (_, i) => booking.firstHour + i,
-);
+export function slotHours(booking: BookingSettings) {
+  return Array.from({ length: booking.lastHour - booking.firstHour + 1 }, (_, i) => booking.firstHour + i);
+}
 
 /** 8 → "8am", 12 → "12pm", 19 → "7pm". */
 export function hourLabel(hour: number) {
@@ -25,9 +28,9 @@ export function hourLabel(hour: number) {
 }
 
 /** Today's date (YYYY-MM-DD) and current hour in the studio's time zone. */
-export function studioNow(now = new Date()) {
+export function studioNow(timeZone: string, now = new Date()) {
   const parts = new Intl.DateTimeFormat("en-CA", {
-    timeZone: booking.timeZone,
+    timeZone,
     year: "numeric",
     month: "2-digit",
     day: "2-digit",
@@ -39,8 +42,8 @@ export function studioNow(now = new Date()) {
 }
 
 /** Bookable dates (YYYY-MM-DD) from today; today is dropped once its last slot has passed. */
-export function bookableDates(now = new Date()) {
-  const { date, hour } = studioNow(now);
+export function bookableDates(booking: BookingSettings, now = new Date()) {
+  const { date, hour } = studioNow(booking.timeZone, now);
   const [y, m, d] = date.split("-").map(Number);
   const start = hour >= booking.lastHour ? 1 : 0;
   return Array.from({ length: booking.daysAhead }, (_, i) => {
@@ -50,8 +53,8 @@ export function bookableDates(now = new Date()) {
 }
 
 /** A slot is open unless it is today and the hour has already started. */
-export function isSlotOpen(dateKey: string, hour: number, now = new Date()) {
-  const today = studioNow(now);
+export function isSlotOpen(booking: BookingSettings, dateKey: string, hour: number, now = new Date()) {
+  const today = studioNow(booking.timeZone, now);
   return dateKey !== today.date || hour > today.hour;
 }
 
@@ -83,10 +86,10 @@ export function itemPriceLabel(item: PriceItem) {
  * Totals use the listed (lowest) price. `isMinimum` is true when any item is
  * "from"/range or has no listed price, so the studio confirms the final amount.
  */
-export function quote(items: PriceItem[]) {
+export function quote(items: PriceItem[], depositPercent: number) {
   const priced = items.filter((p) => p.showPrice);
   const totalKobo = priced.reduce((sum, p) => sum + p.priceKobo, 0);
-  const depositKobo = Math.ceil((totalKobo * booking.depositPercent) / 100 / 100) * 100;
+  const depositKobo = Math.ceil((totalKobo * depositPercent) / 100 / 100) * 100;
   const isMinimum = items.some((p) => !p.showPrice || p.pricing !== "fixed");
   return { totalKobo, depositKobo, isMinimum, hasPrice: priced.length > 0 };
 }
@@ -99,8 +102,14 @@ export type BookingDetails = {
   note: string;
 };
 
-export function bookingWhatsappLink({ items, dateKey, hour, name, note }: BookingDetails) {
-  const q = quote(items);
+/** Studio settings the WhatsApp booking message needs. */
+export type BookingConfig = { booking: BookingSettings; payment: Payment; whatsapp: string };
+
+export function bookingWhatsappLink(
+  { items, dateKey, hour, name, note }: BookingDetails,
+  { booking, payment, whatsapp }: BookingConfig,
+) {
+  const q = quote(items, booking.depositPercent);
   const from = q.isMinimum ? "from " : "";
   const lines = [
     `Hi Soria, I'd like to book an appointment.`,
@@ -125,5 +134,5 @@ export function bookingWhatsappLink({ items, dateKey, hour, name, note }: Bookin
       ? `I'm attaching my proof of payment in this chat.`
       : `Please let me know the deposit amount so I can pay and lock in my slot.`,
   );
-  return whatsappLink(lines.join("\n"));
+  return whatsappLink(whatsapp, lines.join("\n"));
 }

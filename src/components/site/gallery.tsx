@@ -6,12 +6,20 @@ import { useLayoutEffect, useRef, useState } from "react";
 import { Plus } from "lucide-react";
 import { Lightbox } from "@/components/lightbox";
 import { SplitWords, Reveal } from "@/components/motion";
-import { business, gallery } from "@/content/site";
+import type { GalleryImage } from "@/content/site";
 import { InstagramIcon } from "@/components/icons";
 
 const shapes = ["h-[62vh] w-[44vh]", "h-[48vh] w-[60vh]", "h-[56vh] w-[40vh]", "h-[64vh] w-[50vh]"];
 
-export function Gallery() {
+export function Gallery({
+  gallery,
+  instagram,
+  instagramHandle,
+}: {
+  gallery: GalleryImage[];
+  instagram: string;
+  instagramHandle: string;
+}) {
   const section = useRef<HTMLElement>(null);
   const track = useRef<HTMLDivElement>(null);
   const [distance, setDistance] = useState(0);
@@ -65,8 +73,8 @@ export function Gallery() {
         <SplitWords text="The looks we love." />
       </h2>
       <p className="text-[16px] leading-relaxed text-muted">A few looks that inspire us. For our latest work, follow the studio on Instagram and TikTok.</p>
-      <a href={business.instagram} target="_blank" rel="noopener" className="inline-flex items-center gap-3 text-[12px] font-medium tracking-[0.22em] text-accent-ink">
-        <InstagramIcon className="size-5" /> {business.instagramHandle.toUpperCase()}
+      <a href={instagram} target="_blank" rel="noopener" className="inline-flex items-center gap-3 text-[12px] font-medium tracking-[0.22em] text-accent-ink">
+        <InstagramIcon className="size-5" /> {instagramHandle.toUpperCase()}
       </a>
     </div>
   );

@@ -5,12 +5,20 @@ import { motion, useScroll, useTransform } from "motion/react";
 import { useRef } from "react";
 import { ArrowDown, ArrowUpRight } from "lucide-react";
 import { SplitWords } from "@/components/motion";
-import { business } from "@/content/site";
+import type { ImageDefault } from "@/content/images";
 import { BookButton } from "@/components/booking/book-button";
 
 const ease = [0.22, 1, 0.36, 1] as const;
 
-export function Hero() {
+export function Hero({
+  tagline,
+  tiktokLikes,
+  image,
+}: {
+  tagline: string;
+  tiktokLikes: string;
+  image: ImageDefault;
+}) {
   const ref = useRef<HTMLElement>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
   const imageY = useTransform(scrollYProgress, [0, 1], ["0%", "18%"]);
@@ -41,7 +49,7 @@ export function Hero() {
               transition={{ duration: 1.2, ease, delay: 0.3 }}
               className="h-px w-12 origin-left bg-accent"
             />
-            <span className="eyebrow">{business.tagline}</span>
+            <span className="eyebrow">{tagline}</span>
           </motion.div>
 
           <h1 className="font-display text-[clamp(3rem,6.2vw,6.25rem)] leading-[0.95] tracking-[-0.01em]">
@@ -89,7 +97,7 @@ export function Hero() {
             className="mt-2 grid max-w-[520px] grid-cols-3 gap-6 border-t border-line pt-6"
           >
             {[
-              [business.tiktokLikes, "TikTok likes"],
+              [tiktokLikes, "TikTok likes"],
               ["7 days", "By appointment"],
               ["Ijoko Rd", "Sango Ota"],
             ].map(([v, l]) => (
@@ -117,8 +125,8 @@ export function Hero() {
                 className="absolute inset-0"
               >
                 <Image
-                  src="/images/stock/hero-a.jpg"
-                  alt="Portrait of a woman with full lashes and defined brows"
+                  src={image.src}
+                  alt={image.alt}
                   fill
                   preload
                   sizes="(min-width: 1024px) 48vw, 100vw"

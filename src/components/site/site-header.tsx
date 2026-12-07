@@ -3,13 +3,13 @@
 import { AnimatePresence, motion, useMotionValueEvent, useScroll } from "motion/react";
 import { useLenis } from "lenis/react";
 import { useState } from "react";
-import { business, navLinks } from "@/content/site";
+import { navLinks } from "@/content/site";
 import { cn } from "@/lib/utils";
 import { BookButton } from "@/components/booking/book-button";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { InstagramIcon, TikTokIcon } from "@/components/icons";
 
-export function SiteHeader() {
+export function SiteHeader({ name, instagram, tiktok }: { name: string; instagram: string; tiktok: string }) {
   const { scrollY } = useScroll();
   const [hidden, setHidden] = useState(false);
   const [solid, setSolid] = useState(false);
@@ -44,7 +44,7 @@ export function SiteHeader() {
           <a
             href="#top"
             className={cn("relative z-10 flex flex-col leading-none", open && "text-cream")}
-            aria-label={`${business.name} home`}
+            aria-label={`${name} home`}
           >
             <span className="font-display text-[28px] tracking-[0.32em] lg:text-[32px]">SORIA</span>
             <span className="mt-1 text-[9px] tracking-[0.42em] text-accent-ink">BEAUTY STUDIO</span>
@@ -139,7 +139,7 @@ export function SiteHeader() {
               </BookButton>
               <div className="flex gap-2">
                 <a
-                  href={business.instagram}
+                  href={instagram}
                   target="_blank"
                   rel="noopener"
                   aria-label="Instagram"
@@ -148,7 +148,7 @@ export function SiteHeader() {
                   <InstagramIcon className="size-5" />
                 </a>
                 <a
-                  href={business.tiktok}
+                  href={tiktok}
                   target="_blank"
                   rel="noopener"
                   aria-label="TikTok"

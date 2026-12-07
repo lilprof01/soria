@@ -1,16 +1,17 @@
 import {
-  booking,
-  business,
+  business as siteBusiness,
   faqs,
   priceCategoryLabels,
-  priceList,
   type PriceCategory,
+  type PriceItem,
+  type SiteContent,
 } from "@/content/site";
+import { hoursSpec } from "@/lib/hours";
 
-const id = (frag: string) => `${business.url}/#${frag}`;
+const id = (frag: string) => `${siteBusiness.url}/#${frag}`;
 
 /** schema.org Offer for a price list item. Prices are in naira. */
-function offer(item: (typeof priceList)[number]) {
+function offer(item: PriceItem) {
   const base = {
     "@type": "Offer",
     itemOffered: {
@@ -34,7 +35,12 @@ function offer(item: (typeof priceList)[number]) {
 }
 
 /** One @graph for the home page: BeautySalon + WebSite + FAQPage, built from site content. */
-export function homeJsonLd() {
+export function homeJsonLd({
+  business,
+  booking,
+  openingHours,
+  priceList,
+}: Pick<SiteContent, "business" | "booking" | "openingHours" | "priceList">) {
   const visible = priceList.filter((p) => p.visible).sort((a, b) => a.sortOrder - b.sortOrder);
   const categories = (Object.keys(priceCategoryLabels) as PriceCategory[]).filter((c) =>
     visible.some((p) => p.category === c),
@@ -68,22 +74,10 @@ export function homeJsonLd() {
         geo: { "@type": "GeoCoordinates", latitude: business.geo.lat, longitude: business.geo.lng },
         hasMap: business.mapUrl,
         areaServed: business.areaServed.map((name) => ({ "@type": "Place", name })),
-        openingHoursSpecification: [
-          {
-            "@type": "OpeningHoursSpecification",
-            dayOfWeek: [
-              "Monday",
-              "Tuesday",
-              "Wednesday",
-              "Thursday",
-              "Friday",
-              "Saturday",
-              "Sunday",
-            ],
-            opens: business.opens,
-            closes: business.closes,
-          },
-        ],
+        openingHoursSpecification: hoursSpec(openingHours).map((spec) => ({
+          "@type": "OpeningHoursSpecification",
+          ...spec,
+        })),
         founder: { "@type": "Person", name: business.owner, alternateName: business.ownerAlias },
         sameAs: [business.instagram, business.tiktok],
         potentialAction: {

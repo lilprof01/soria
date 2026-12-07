@@ -1,10 +1,10 @@
 import { ArrowUpRight, Clock, MapPin, Phone } from "lucide-react";
 import { Reveal, SplitWords } from "@/components/motion";
 import { WhatsAppIcon } from "@/components/icons";
-import { business } from "@/content/site";
+import type { Business } from "@/content/site";
 import { BookButton } from "@/components/booking/book-button";
 
-export function Visit() {
+export function Visit({ business }: { business: Business }) {
   const pin = `${business.geo.lat},${business.geo.lng}`;
   const mapSrc = `https://www.google.com/maps?q=${pin}&z=17&output=embed`;
   const directions = `https://www.google.com/maps/dir/?api=1&destination=${pin}`;

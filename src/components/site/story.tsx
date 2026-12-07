@@ -1,20 +1,21 @@
 import Image from "next/image";
 import { ClipReveal, Parallax, Reveal, SplitWords } from "@/components/motion";
-import { business, story } from "@/content/site";
+import type { ImageDefault } from "@/content/images";
+import { story } from "@/content/site";
 
-export function Story() {
+export function Story({ owner, images }: { owner: string; images: [ImageDefault, ImageDefault] }) {
   return (
     <section id="about" className="relative overflow-hidden bg-surface py-24 lg:py-36">
       <div className="container-luxe grid grid-cols-1 items-center gap-16 lg:grid-cols-2 lg:gap-24">
         <div className="relative h-[560px] sm:h-[680px]">
           <ClipReveal className="absolute left-0 top-0 h-[78%] w-[72%]">
             <Parallax className="h-full w-full" distance={50}>
-              <Image src={story.images[0]} alt="Make-up artist applying eye make-up" fill sizes="(min-width:1024px) 36vw, 72vw" className="object-cover" />
+              <Image src={images[0].src} alt={images[0].alt} fill sizes="(min-width:1024px) 36vw, 72vw" className="object-cover" />
             </Parallax>
           </ClipReveal>
           <ClipReveal delay={0.25} className="absolute bottom-0 right-0 h-[48%] w-[52%] border-8 border-surface">
             <Parallax className="h-full w-full" distance={30}>
-              <Image src={story.images[1]} alt="Lash extensions being applied" fill sizes="(min-width:1024px) 26vw, 52vw" className="object-cover" />
+              <Image src={images[1].src} alt={images[1].alt} fill sizes="(min-width:1024px) 26vw, 52vw" className="object-cover" />
             </Parallax>
           </ClipReveal>
           <Reveal delay={0.5} className="absolute right-2 top-6 grid size-28 place-items-center rounded-full bg-accent text-center font-display text-[15px] leading-tight text-on-accent sm:size-32 sm:text-base">
@@ -37,7 +38,7 @@ export function Story() {
           <Reveal delay={0.3} className="flex items-center gap-5 border-t border-line pt-8">
             <span className="font-display text-4xl text-accent-ink">Soria</span>
             <span className="flex flex-col text-[13px] tracking-[0.12em] text-muted">
-              <span className="text-ink">{business.owner}</span>
+              <span className="text-ink">{owner}</span>
               Founder & lead artist
             </span>
           </Reveal>

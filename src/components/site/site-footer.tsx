@@ -1,8 +1,16 @@
 import { InstagramIcon, TikTokIcon, WhatsAppIcon } from "@/components/icons";
-import { business, navLinks } from "@/content/site";
+import { cacheLife } from "next/cache";
+import { navLinks, type Business } from "@/content/site";
 import { whatsappLink } from "@/lib/utils";
 
-export function SiteFooter() {
+/** Cached so the page stays prerendered (Cache Components forbids a bare new Date() there). */
+async function CopyrightYear() {
+  "use cache";
+  cacheLife("days");
+  return <>{new Date().getFullYear()}</>;
+}
+
+export function SiteFooter({ business }: { business: Business }) {
   return (
     <footer className="grain relative overflow-hidden bg-night pt-20 text-cream">
       <div className="container-luxe grid grid-cols-1 gap-12 pb-16 sm:grid-cols-2 lg:grid-cols-4">
@@ -13,7 +21,7 @@ export function SiteFooter() {
             {[
               { href: business.instagram, label: "Instagram", Icon: InstagramIcon },
               { href: business.tiktok, label: "TikTok", Icon: TikTokIcon },
-              { href: whatsappLink(), label: "WhatsApp", Icon: WhatsAppIcon },
+              { href: whatsappLink(business.whatsapp), label: "WhatsApp", Icon: WhatsAppIcon },
             ].map(({ href, label, Icon }) => (
               <a key={label} href={href} target="_blank" rel="noopener" aria-label={label} className="grid size-12 place-items-center rounded-full border border-white/15 transition-colors hover:border-accent hover:text-accent">
                 <Icon className="size-5" />
@@ -45,7 +53,7 @@ export function SiteFooter() {
 
       <div className="border-t border-white/10">
         <div className="container-luxe flex flex-col justify-between gap-2 py-6 text-[12px] text-cream/50 sm:flex-row">
-          <span>© {new Date().getFullYear()} {business.name}. All rights reserved.</span>
+          <span>© <CopyrightYear /> {business.name}. All rights reserved.</span>
           <span>soria.com.ng</span>
         </div>
       </div>
