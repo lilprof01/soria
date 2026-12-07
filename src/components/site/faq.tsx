@@ -3,9 +3,9 @@
 import { Accordion } from "radix-ui";
 import { Plus } from "lucide-react";
 import { Reveal, SplitWords } from "@/components/motion";
-import { faqs } from "@/content/site";
+import type { Faq as FaqItem } from "@/content/copy";
 
-export function Faq() {
+export function Faq({ faqs }: { faqs: FaqItem[] }) {
   return (
     <section id="faq" className="bg-surface py-24 lg:py-36">
       <div className="container-luxe grid grid-cols-1 gap-14 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-24">

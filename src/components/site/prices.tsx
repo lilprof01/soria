@@ -6,9 +6,9 @@ import { useState } from "react";
 import { BadgeCheck, CalendarClock, Check, Gift, Plus, ShieldCheck, Wallet } from "lucide-react";
 import { useBooking } from "@/components/booking/booking-provider";
 import { Reveal, SplitWords } from "@/components/motion";
+import { policyItems } from "@/content/copy";
 import {
   loyalty,
-  policies,
   priceCategoryLabels,
   type PriceCategory,
   type PriceItem,
@@ -175,7 +175,7 @@ export function Prices({
 
         <div className="mx-auto mt-16 grid max-w-[1100px] grid-cols-1 gap-px border border-line bg-line lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
           <div className="grid grid-cols-1 gap-px bg-line sm:grid-cols-2">
-            {policies.items.map((p, i) => {
+            {policyItems(depositPercent).map((p, i) => {
               const Icon = policyIcons[i % policyIcons.length];
               return (
                 <Reveal key={p.title} delay={i * 0.06} className="flex gap-4 bg-bg p-6 lg:p-7">

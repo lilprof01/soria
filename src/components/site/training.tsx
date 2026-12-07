@@ -9,7 +9,10 @@ export function Training({
   trainingCourses,
   image,
   whatsapp,
+  openDaily,
 }: {
+  /** "…we use in the studio every day." only while she opens every day. */
+  openDaily: boolean;
   trainingCourses: TrainingCourse[];
   image: ImageDefault;
   whatsapp: string;
@@ -32,7 +35,7 @@ export function Training({
           </div>
           <Reveal delay={0.15} as="p" className="max-w-[400px] text-[17px] leading-relaxed text-cream/70">
             Small classes, real models and hands-on practice from day one. Learn the techniques we use in the
-            studio every day.
+            studio{openDaily ? " every day" : ""}.
           </Reveal>
         </div>
 

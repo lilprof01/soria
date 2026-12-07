@@ -1,9 +1,9 @@
 import "server-only";
 import { randomInt } from "node:crypto";
 import { z } from "zod";
-import { bookableDates, isSlotOpen, quote, slotHours } from "@/lib/booking";
+import { bookableDates, isSlotOpen, quote } from "@/lib/booking";
 import { normalizePhone } from "@/lib/phone";
-import { getSettings } from "@/server/content/settings";
+import { getBookingSettings } from "@/server/content";
 import { getDb } from "@/server/db";
 
 /** What the booking dialog sends at CONTINUE TO PAYMENT. Prices never come from the client. */
@@ -65,9 +65,9 @@ export async function saveBooking(
   input: z.output<typeof bookingInputSchema>,
   ipHash: string,
 ): Promise<SaveResult> {
-  const { booking: settings } = await getSettings();
+  const settings = await getBookingSettings();
   if (!bookableDates(settings).includes(input.dateKey)) return { ok: false, reason: "date" };
-  if (!slotHours(settings).includes(input.hour) || !isSlotOpen(settings, input.dateKey, input.hour)) {
+  if (!isSlotOpen(settings, input.dateKey, input.hour)) {
     return { ok: false, reason: "time" };
   }
 

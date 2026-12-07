@@ -1,5 +1,6 @@
-import { faqs, loyalty, policies, priceCategoryLabels, type PriceCategory } from "@/content/site";
-import { hourLabel, itemPriceLabel } from "@/lib/booking";
+import { faqList, policyItems } from "@/content/copy";
+import { loyalty, priceCategoryLabels, type PriceCategory } from "@/content/site";
+import { hourLabel, itemPriceLabel, weekSlotRange } from "@/lib/booking";
 import { getSiteContent } from "@/server/content";
 
 /**
@@ -7,7 +8,9 @@ import { getSiteContent } from "@/server/content";
  * Prerendered: every read inside getSiteContent is "use cache".
  */
 export async function GET() {
-  const { business, booking, priceList, services } = await getSiteContent();
+  const content = await getSiteContent();
+  const { business, booking, priceList, services } = content;
+  const slots = weekSlotRange(booking.week);
   const prices = priceList.filter((p) => p.visible).sort((a, b) => a.sortOrder - b.sortOrder);
   const categories = (Object.keys(priceCategoryLabels) as PriceCategory[]).filter((c) =>
     prices.some((p) => p.category === c),
@@ -45,15 +48,15 @@ export async function GET() {
     ]),
     ``,
     `## Booking`,
-    `- Book on ${business.url}: choose services, a date and an hourly start time from ${hourLabel(booking.firstHour)} to ${hourLabel(booking.lastHour)}. The booking is sent to the studio on WhatsApp.`,
+    `- Book on ${business.url}: choose services, a date and an hourly start time${slots ? ` from ${hourLabel(slots.first)} to ${hourLabel(slots.last)}` : ""}. The booking is sent to the studio on WhatsApp.`,
     `- A ${booking.depositPercent}% deposit locks in the appointment. Customers pay by bank transfer and send proof of payment on WhatsApp; the booking is confirmed when the studio replies.`,
     ``,
     `## Policies`,
-    ...policies.items.map((p) => `- ${p.title}: ${p.body}`),
+    ...policyItems(booking.depositPercent).map((p) => `- ${p.title}: ${p.body}`),
     `- Loyalty card: ${loyalty.map((l) => `${l.discount} on the ${l.visit}`).join(", ")}.`,
     ``,
     `## FAQ`,
-    ...faqs.flatMap((f) => [``, `### ${f.q}`, f.a]),
+    ...faqList(content).flatMap((f) => [``, `### ${f.q}`, f.a]),
     ``,
   ];
 

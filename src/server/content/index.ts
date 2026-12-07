@@ -23,6 +23,12 @@ export async function getBusiness(): Promise<SiteContent["business"]> {
   };
 }
 
+/** Booking rules plus the weekly hours the start times come from. */
+export async function getBookingSettings(): Promise<SiteContent["booking"]> {
+  const [{ booking }, week] = await Promise.all([getSettings(), getOpeningHours()]);
+  return { ...booking, week };
+}
+
 /**
  * Everything the public pages show that the back office edits. Each part is its own
  * cached read (see cache.ts); this only stitches them together, so it is cheap to call
@@ -52,7 +58,7 @@ export async function getSiteContent(): Promise<SiteContent> {
     business,
     openingHours,
     payment: settings.payment,
-    booking: settings.booking,
+    booking: { ...settings.booking, week: openingHours },
     services,
     priceList,
     trainingCourses,

@@ -1,22 +1,26 @@
 import type { Metadata, Viewport } from "next";
 import { Italiana, Jost } from "next/font/google";
 import { Providers } from "@/components/providers";
-import { getSettings } from "@/server/content";
+import { metaDescription } from "@/content/copy";
+import { getOpeningHours, getServiceRows, getSettings } from "@/server/content";
 import "./globals.css";
 
 const italiana = Italiana({ variable: "--font-italiana", subsets: ["latin"], weight: "400" });
 const jost = Jost({ variable: "--font-jost", subsets: ["latin"] });
 
 export async function generateMetadata(): Promise<Metadata> {
-  const { business } = await getSettings();
+  const [{ business }, services, openingHours] = await Promise.all([
+    getSettings(),
+    getServiceRows(),
+    getOpeningHours(),
+  ]);
   return {
     metadataBase: new URL(business.url),
     title: {
       default: `${business.name} | Lash Extensions, Brows, Nails & Hair in Sango Ota`,
       template: `%s | ${business.name}`,
     },
-    description:
-      "Lash extensions, brows, semi-permanent brows, nails, hair and pedicure in Sango Ota, Ogun State. Fixed prices from ₦7,000, open daily 8am to 8pm. Book online in minutes.",
+    description: metaDescription(services, openingHours),
     applicationName: business.name,
     keywords: [
       "lash extensions Sango Ota",

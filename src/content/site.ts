@@ -111,11 +111,12 @@ export const payment = {
   accountName: "OMOSEEKE OMOWUNMI IBUOYE",
 };
 
-/** Booking engine settings. Start times are on the hour only. */
+/**
+ * Booking engine settings. Start times are on the hour only and come from the weekly
+ * opening hours: from opening time to one hour before closing (8am to 7pm for 8am to 8pm).
+ */
 export const booking = {
-  firstHour: 8,
-  /** Last bookable start time (7pm), so appointments finish by 8pm closing. */
-  lastHour: 19,
+  /** Calendar days shown in the date picker, closed days left out. */
   daysAhead: 30,
   timeZone: "Africa/Lagos",
   depositPercent: 50,
@@ -123,7 +124,9 @@ export const booking = {
 
 export type Business = typeof business;
 export type Payment = typeof payment;
-export type BookingSettings = typeof booking;
+export type BookingRules = typeof booking;
+/** Rules plus the weekly hours the start times come from (built in src/server/content). */
+export type BookingSettings = BookingRules & { week: DayHours[] };
 
 /** Everything the public pages read that the back office can edit. Built by src/server/content. */
 export type SiteContent = {
@@ -322,14 +325,7 @@ export const priceList: PriceItem[] = [
   price("retail", "Accessories", 5000, "from"),
 ];
 
-export const policies = {
-  items: [
-    { title: "50% deposit", body: "Pay half upfront to lock in your appointment." },
-    { title: "Fixed prices", body: "Our prices are non-negotiable." },
-    { title: "Refill in 2-3 weeks", body: "Recommended to keep lashes full." },
-    { title: "Lash fall-off cover", body: "Excessive fall-off within 3 days? We fix it free." },
-  ],
-};
+/** Policy cards and the FAQ quote the deposit, so they are built in src/content/copy.ts. */
 
 export const loyalty = [
   { visit: "3rd visit", discount: "10% off" },
@@ -423,10 +419,7 @@ export const gallery: GalleryImage[] = galleryLabels.map((label, i) => {
 
 export const story = {
   heading: "The hands behind the detail.",
-  paragraphs: [
-    "Soria Beauty Studio is the work of Ibuoye Omoseeke Omowunmi, known to her clients simply as Soria. What started with lashes has grown into a one-stop studio for the details that make you feel put together.",
-    "Every appointment starts with a conversation about the look you want, then gets the time and precision it deserves. No rushing, no copy-paste sets, just beauty that suits you.",
-  ],
+  /** Paragraphs name the owner, so they are built in src/content/copy.ts (storyParagraphs). */
   images: [defaultImage("story-1").src, defaultImage("story-2").src],
 };
 
@@ -446,49 +439,6 @@ export const experienceSteps = [
   {
     title: "Aftercare",
     body: "Leave with simple aftercare tips and a reminder for your refill or next visit.",
-  },
-];
-
-export const faqs = [
-  {
-    q: "How do I book an appointment?",
-    a: "Pick your services on the site, choose a date and an hourly time between 8am and 7pm, then tap Book now. Your request opens in WhatsApp with every detail filled in. Pay the 50% deposit and send proof of payment on WhatsApp, and your slot is confirmed once the studio replies.",
-  },
-  {
-    q: "Do I need to pay a deposit?",
-    a: "Yes. A deposit of 50% of your service price locks in your appointment. Pay it to TAJ Bank, account 0008076521, then send proof of payment to the studio on WhatsApp. Our prices are fixed and non-negotiable.",
-  },
-  {
-    q: "Where is Soria Beauty Studio?",
-    a: "Soria Beauty Studio is at Fatgbems Filling Station, Ijoko Road, Sango Ota, Ogun State: the first filling station after the Sango under-bridge, Jamodam. We serve clients from Sango Ota, Ota, Ijoko, Agbado and Ifo.",
-  },
-  {
-    q: "What are your opening hours?",
-    a: "We are open every day, Monday to Sunday, from 8am to 8pm. All visits are by appointment.",
-  },
-  {
-    q: "How much are lash extensions in Sango Ota at Soria?",
-    a: "Lash extensions at Soria Beauty Studio start at ₦14,000 for a classic set. A hybrid set is ₦17,000, a wet set ₦18,000, a full hybrid set ₦20,000, a volume set ₦25,000 and a customized set ₦40,000.",
-  },
-  {
-    q: "How long do lash extensions last?",
-    a: "With good aftercare, a set looks its best for 2-3 weeks, so we recommend a refill in that window. If you notice excessive fall-off within 3 days, we fix it for free.",
-  },
-  {
-    q: "How should I prepare for my lash appointment?",
-    a: "Come with clean, makeup-free eyes and skip caffeine if you can, since you'll be lying still with your eyes closed.",
-  },
-  {
-    q: "Is semi-permanent brow work safe for me?",
-    a: "Every semi-permanent procedure starts with a consultation on suitability, health history and aftercare before anything is booked.",
-  },
-  {
-    q: "Do you have a loyalty programme?",
-    a: "Yes. Your loyalty card earns 10% off your 3rd visit, 20% off your 6th, 30% off your 8th and 50% off your 10th.",
-  },
-  {
-    q: "Can I reschedule?",
-    a: "Yes. Message the studio as early as possible, ideally 24 hours before, and we'll find you a new time.",
   },
 ];
 

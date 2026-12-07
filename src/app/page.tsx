@@ -14,6 +14,8 @@ import { SiteHeader } from "@/components/site/site-header";
 import { Story } from "@/components/site/story";
 import { Training } from "@/components/site/training";
 import { Visit } from "@/components/site/visit";
+import { appointmentPhrase, faqList } from "@/content/copy";
+import { hoursPhrase } from "@/lib/hours";
 import { homeJsonLd } from "@/lib/structured-data";
 import { getSiteContent } from "@/server/content";
 
@@ -28,10 +30,12 @@ export default async function Home() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd }} />
       <SiteHeader name={business.name} instagram={business.instagram} tiktok={business.tiktok} />
       <main>
-        <Hero tagline={business.tagline} tiktokLikes={business.tiktokLikes} image={images.hero} />
+        <Hero
+          appointment={appointmentPhrase(content.openingHours)}
+          tagline={business.tagline} tiktokLikes={business.tiktokLikes} image={images.hero} />
         <Marquee services={content.services} />
         <Services services={content.services} />
-        <Story owner={business.owner} images={[images["story-1"], images["story-2"]]} />
+        <Story business={business} images={[images["story-1"], images["story-2"]]} />
         <Experience />
         <Gallery
           gallery={content.gallery}
@@ -47,13 +51,14 @@ export default async function Home() {
           trainingCourses={content.trainingCourses}
           image={images.training}
           whatsapp={business.whatsapp}
+          openDaily={hoursPhrase(content.openingHours).daily}
         />
         <Reviews
           reviews={content.reviews}
           tiktokLikes={business.tiktokLikes}
           tiktokHandle={business.tiktokHandle}
         />
-        <Faq />
+        <Faq faqs={faqList(content)} />
         <Visit business={business} />
       </main>
       <SiteFooter business={business} />

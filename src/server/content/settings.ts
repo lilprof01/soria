@@ -4,7 +4,7 @@ import {
   booking as siteBooking,
   business as siteBusiness,
   payment as sitePayment,
-  type BookingSettings,
+  type BookingRules,
   type Business,
   type DayHours,
   type Payment,
@@ -17,7 +17,8 @@ import { contentTags, readOrFallback } from "./cache";
 export type SettingsContent = {
   business: Omit<Business, "hours" | "opens" | "closes">;
   payment: Payment;
-  booking: BookingSettings;
+  /** Start times come from OpeningHours: see getBookingSettings() in index.ts. */
+  booking: BookingRules;
 };
 
 function settingsFallback(): SettingsContent {
@@ -68,9 +69,8 @@ export async function getSettings(): Promise<SettingsContent> {
           accountNumber: row.accountNumber,
           accountName: row.accountName,
         },
+        // firstHour / lastHour columns are no longer read: slots come from OpeningHours.
         booking: {
-          firstHour: row.firstHour,
-          lastHour: row.lastHour,
           daysAhead: row.daysAhead,
           timeZone: siteBooking.timeZone,
           depositPercent: row.depositPercent,

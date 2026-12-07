@@ -14,7 +14,10 @@ export function Hero({
   tagline,
   tiktokLikes,
   image,
+  appointment,
 }: {
+  /** Ends the intro line, e.g. "by appointment seven days a week." (src/content/copy.ts). */
+  appointment: string;
   tagline: string;
   tiktokLikes: string;
   image: ImageDefault;
@@ -68,8 +71,8 @@ export function Hero({
             transition={{ duration: 1, ease, delay: 1.1 }}
             className="max-w-[460px] text-[17px] leading-[1.75] text-muted lg:text-lg"
           >
-            Lashes that captivate. Brows that define. Nails, hair and pedicure to finish, by
-            appointment seven days a week.
+            Lashes that captivate. Brows that define. Nails, hair and pedicure to finish,{" "}
+            {appointment}
           </motion.p>
 
           <motion.div

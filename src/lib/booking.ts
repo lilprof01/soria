@@ -1,4 +1,4 @@
-import type { BookingSettings, Payment, PriceItem } from "@/content/site";
+import type { BookingSettings, DayHours, Payment, PriceItem } from "@/content/site";
 import { formatNaira, whatsappLink } from "@/lib/utils";
 
 /**
@@ -16,9 +16,24 @@ export function itemsFromIds(items: PriceItem[], ids: string[]): PriceItem[] {
   return ids.map((id) => byId.get(id)).filter((p): p is PriceItem => Boolean(p));
 }
 
-/** Hourly start times, e.g. [8, 9, ..., 19]. */
-export function slotHours(booking: BookingSettings) {
-  return Array.from({ length: booking.lastHour - booking.firstHour + 1 }, (_, i) => booking.firstHour + i);
+/** Hourly start times for one day's hours: opening time to one hour before closing. */
+function hoursToSlots(day: DayHours | undefined) {
+  if (!day || day.closed) return [];
+  const first = Math.ceil(day.opensMin / 60);
+  const last = Math.floor(day.closesMin / 60) - 1;
+  return last < first ? [] : Array.from({ length: last - first + 1 }, (_, i) => first + i);
+}
+
+/** Start times on a date (YYYY-MM-DD), e.g. [8, 9, ..., 19]; [] when the studio is closed. */
+export function daySlots(booking: BookingSettings, dateKey: string) {
+  const weekday = new Date(`${dateKey}T00:00:00Z`).getUTCDay();
+  return hoursToSlots(booking.week.find((d) => d.weekday === weekday));
+}
+
+/** Earliest and latest start time across the week, or null when every day is closed. */
+export function weekSlotRange(week: DayHours[]) {
+  const all = week.flatMap((d) => hoursToSlots(d));
+  return all.length ? { first: Math.min(...all), last: Math.max(...all) } : null;
 }
 
 /** 8 → "8am", 12 → "12pm", 19 → "7pm". */
@@ -41,19 +56,22 @@ export function studioNow(timeZone: string, now = new Date()) {
   return { date: `${get("year")}-${get("month")}-${get("day")}`, hour: Number(get("hour")) };
 }
 
-/** Bookable dates (YYYY-MM-DD) from today; today is dropped once its last slot has passed. */
+/**
+ * Bookable dates (YYYY-MM-DD): `daysAhead` calendar days from today (from tomorrow once
+ * today's last slot has started), closed days left out.
+ */
 export function bookableDates(booking: BookingSettings, now = new Date()) {
   const { date, hour } = studioNow(booking.timeZone, now);
   const [y, m, d] = date.split("-").map(Number);
-  const start = hour >= booking.lastHour ? 1 : 0;
-  return Array.from({ length: booking.daysAhead }, (_, i) => {
-    const dt = new Date(Date.UTC(y, m - 1, d + start + i));
-    return dt.toISOString().slice(0, 10);
-  });
+  const start = daySlots(booking, date).some((h) => h > hour) ? 0 : 1;
+  return Array.from({ length: booking.daysAhead }, (_, i) =>
+    new Date(Date.UTC(y, m - 1, d + start + i)).toISOString().slice(0, 10),
+  ).filter((key) => daySlots(booking, key).length > 0);
 }
 
-/** A slot is open unless it is today and the hour has already started. */
+/** A slot is open when it is a start time for that day and, today, the hour has not started. */
 export function isSlotOpen(booking: BookingSettings, dateKey: string, hour: number, now = new Date()) {
+  if (!daySlots(booking, dateKey).includes(hour)) return false;
   const today = studioNow(booking.timeZone, now);
   return dateKey !== today.date || hour > today.hour;
 }

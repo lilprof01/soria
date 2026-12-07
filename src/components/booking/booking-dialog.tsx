@@ -10,6 +10,7 @@ import { useBooking } from "@/components/booking/booking-provider";
 import { priceCategoryLabels, type PriceCategory, type PriceItem } from "@/content/site";
 import {
   bookableDates,
+  daySlots,
   bookingWhatsappLink,
   dateParts,
   hourLabel,
@@ -18,8 +19,8 @@ import {
   itemsFromIds,
   longDate,
   quote,
-  slotHours,
 } from "@/lib/booking";
+import { hoursPhrase } from "@/lib/hours";
 import { normalizePhone } from "@/lib/phone";
 import { cn, formatNaira } from "@/lib/utils";
 
@@ -310,7 +311,7 @@ function BookingFlow({
                 <p className="text-[14px] text-muted">Pick a date to see times.</p>
               ) : (
                 <div className="grid grid-cols-4 gap-2 sm:grid-cols-6">
-                  {slotHours(booking).map((h) => {
+                  {daySlots(booking, dateKey).map((h) => {
                     const openSlot = isSlotOpen(booking, dateKey, h);
                     const on = h === hour && openSlot;
                     return (
@@ -334,7 +335,7 @@ function BookingFlow({
                 </div>
               )}
               <p className="text-[13px] text-muted">
-                Open daily {hourLabel(booking.firstHour)} to 8pm. Times are a request until the
+                Open {hoursPhrase(booking.week).text}. Times are a request until the
                 studio confirms.
               </p>
             </section>

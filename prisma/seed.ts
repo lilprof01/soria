@@ -52,8 +52,9 @@ async function main() {
       accountNumber: payment.accountNumber,
       accountName: payment.accountName,
       depositPercent: booking.depositPercent,
-      firstHour: booking.firstHour,
-      lastHour: booking.lastHour,
+      // Not read any more (start times come from OpeningHours); kept until the columns are dropped.
+      firstHour: 8,
+      lastHour: 19,
       daysAhead: booking.daysAhead,
     },
   });

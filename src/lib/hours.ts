@@ -16,6 +16,14 @@ export function clockLabel(mins: number) {
   return `${h12}:${String(mins % 60).padStart(2, "0")}${h < 12 ? "am" : "pm"}`;
 }
 
+/** 480 → "8am", 510 → "8:30am", 1200 → "8pm" (running text). */
+export function shortClock(mins: number) {
+  const h = Math.floor(mins / 60) % 24;
+  const h12 = h % 12 === 0 ? 12 : h % 12;
+  const m = mins % 60;
+  return `${h12}${m ? `:${String(m).padStart(2, "0")}` : ""}${h < 12 ? "am" : "pm"}`;
+}
+
 /** "HH:MM" → minutes after midnight. */
 export function toMinutes(value: string) {
   const [h, m] = value.split(":").map(Number);
@@ -31,8 +39,8 @@ function inWeekOrder(rows: DayHours[]) {
   );
 }
 
-/** Groups consecutive days with the same hours: [{ days: "Monday to Sunday", hours: "8:00am to 8:00pm" }]. */
-export function hoursSummary(rows: DayHours[]): OpeningHours[] {
+/** Consecutive days (Monday first) that share the same hours. */
+function hoursRuns(rows: DayHours[]) {
   const runs: DayHours[][] = [];
   for (const row of inWeekOrder(rows)) {
     const run = runs.at(-1);
@@ -42,11 +50,35 @@ export function hoursSummary(rows: DayHours[]): OpeningHours[] {
   return runs.map((run) => {
     const first = DAY_NAMES[run[0].weekday];
     const last = DAY_NAMES[run[run.length - 1].weekday];
-    return {
-      days: run.length === 1 ? first : `${first} to ${last}`,
-      hours: run[0].closed ? "Closed" : `${clockLabel(run[0].opensMin)} to ${clockLabel(run[0].closesMin)}`,
-    };
+    return { days: run.length === 1 ? first : `${first} to ${last}`, hours: run[0] };
   });
+}
+
+/** Groups consecutive days with the same hours: [{ days: "Monday to Sunday", hours: "8:00am to 8:00pm" }]. */
+export function hoursSummary(rows: DayHours[]): OpeningHours[] {
+  return hoursRuns(rows).map(({ days, hours: h }) => ({
+    days,
+    hours: h.closed ? "Closed" : `${clockLabel(h.opensMin)} to ${clockLabel(h.closesMin)}`,
+  }));
+}
+
+/**
+ * Hours for running text, after "Open " / "open ". Same hours all week:
+ * { daily: true, range: "8am to 8pm", text: "daily 8am to 8pm" }. Otherwise
+ * text = "Monday to Saturday 8am to 8pm, Sunday closed" and range is the first open run's.
+ */
+export function hoursPhrase(rows: DayHours[]) {
+  const runs = hoursRuns(rows);
+  const range = (h: DayHours) => `${shortClock(h.opensMin)} to ${shortClock(h.closesMin)}`;
+  const firstOpen = runs.find((r) => !r.hours.closed);
+  if (runs.length === 1 && rows.length === 7 && firstOpen) {
+    return { daily: true, range: range(firstOpen.hours), text: `daily ${range(firstOpen.hours)}` };
+  }
+  return {
+    daily: false,
+    range: firstOpen ? range(firstOpen.hours) : "",
+    text: runs.map((r) => `${r.days} ${r.hours.closed ? "closed" : range(r.hours)}`).join(", "),
+  };
 }
 
 /** Open days grouped by identical hours, for schema.org OpeningHoursSpecification. */

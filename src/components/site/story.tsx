@@ -1,9 +1,10 @@
 import Image from "next/image";
 import { ClipReveal, Parallax, Reveal, SplitWords } from "@/components/motion";
 import type { ImageDefault } from "@/content/images";
-import { story } from "@/content/site";
+import { storyParagraphs } from "@/content/copy";
+import { story, type Business } from "@/content/site";
 
-export function Story({ owner, images }: { owner: string; images: [ImageDefault, ImageDefault] }) {
+export function Story({ business, images }: { business: Business; images: [ImageDefault, ImageDefault] }) {
   return (
     <section id="about" className="relative overflow-hidden bg-surface py-24 lg:py-36">
       <div className="container-luxe grid grid-cols-1 items-center gap-16 lg:grid-cols-2 lg:gap-24">
@@ -21,7 +22,7 @@ export function Story({ owner, images }: { owner: string; images: [ImageDefault,
           <Reveal delay={0.5} className="absolute right-2 top-6 grid size-28 place-items-center rounded-full bg-accent text-center font-display text-[15px] leading-tight text-on-accent sm:size-32 sm:text-base">
             Meet
             <br />
-            Soria
+            {business.ownerAlias}
           </Reveal>
         </div>
 
@@ -30,15 +31,15 @@ export function Story({ owner, images }: { owner: string; images: [ImageDefault,
           <h2 className="font-display text-[clamp(2.6rem,5.5vw,5rem)] leading-[0.98]">
             <SplitWords text={story.heading} />
           </h2>
-          {story.paragraphs.map((p, i) => (
+          {storyParagraphs(business).map((p, i) => (
             <Reveal key={i} delay={0.1 + i * 0.1} as="p" className="max-w-[540px] text-[17px] leading-[1.8] text-muted">
               {p}
             </Reveal>
           ))}
           <Reveal delay={0.3} className="flex items-center gap-5 border-t border-line pt-8">
-            <span className="font-display text-4xl text-accent-ink">Soria</span>
+            <span className="font-display text-4xl text-accent-ink">{business.ownerAlias}</span>
             <span className="flex flex-col text-[13px] tracking-[0.12em] text-muted">
-              <span className="text-ink">{owner}</span>
+              <span className="text-ink">{business.owner}</span>
               Founder & lead artist
             </span>
           </Reveal>

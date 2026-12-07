@@ -1,11 +1,11 @@
 import {
   business as siteBusiness,
-  faqs,
   priceCategoryLabels,
   type PriceCategory,
   type PriceItem,
   type SiteContent,
 } from "@/content/site";
+import { faqList } from "@/content/copy";
 import { hoursSpec } from "@/lib/hours";
 
 const id = (frag: string) => `${siteBusiness.url}/#${frag}`;
@@ -35,12 +35,10 @@ function offer(item: PriceItem) {
 }
 
 /** One @graph for the home page: BeautySalon + WebSite + FAQPage, built from site content. */
-export function homeJsonLd({
-  business,
-  booking,
-  openingHours,
-  priceList,
-}: Pick<SiteContent, "business" | "booking" | "openingHours" | "priceList">) {
+export function homeJsonLd(
+  content: Pick<SiteContent, "business" | "booking" | "openingHours" | "priceList" | "payment">,
+) {
+  const { business, booking, openingHours, priceList } = content;
   const visible = priceList.filter((p) => p.visible).sort((a, b) => a.sortOrder - b.sortOrder);
   const categories = (Object.keys(priceCategoryLabels) as PriceCategory[]).filter((c) =>
     visible.some((p) => p.category === c),
@@ -106,7 +104,7 @@ export function homeJsonLd({
       {
         "@type": "FAQPage",
         "@id": id("faq"),
-        mainEntity: faqs.map((f) => ({
+        mainEntity: faqList(content).map((f) => ({
           "@type": "Question",
           name: f.q,
           acceptedAnswer: { "@type": "Answer", text: f.a },
