@@ -4,6 +4,7 @@ import { Dialog } from "radix-ui";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useLenis } from "lenis/react";
 import { ArrowRight, Check, ChevronDown, Copy, Landmark, Plus, X } from "lucide-react";
+import { createBooking } from "@/app/actions/booking";
 import { WhatsAppIcon } from "@/components/icons";
 import { useBooking } from "@/components/booking/booking-provider";
 import { priceCategoryLabels, type PriceCategory, type PriceItem } from "@/content/site";
@@ -19,6 +20,7 @@ import {
   quote,
   slotHours,
 } from "@/lib/booking";
+import { normalizePhone } from "@/lib/phone";
 import { cn, formatNaira } from "@/lib/utils";
 
 /** Price-list groups that have at least one bookable item. */
@@ -78,8 +80,15 @@ function BookingFlow({
   const [dateKey, setDateKey] = useState<string | null>(null);
   const [hour, setHour] = useState<number | null>(null);
   const [name, setName] = useState("");
+  const [phone, setPhone] = useState("");
   const [note, setNote] = useState("");
+  /** Honeypot: hidden from people, bots fill it in. */
+  const [website, setWebsite] = useState("");
   const [step, setStep] = useState<"form" | "pay" | "sent">("form");
+  /** Reference of the saved booking, once the background save at CONTINUE returns. */
+  const [reference, setReference] = useState<string | undefined>();
+  /** What was last sent to the server, so EDIT BOOKING then CONTINUE without changes doesn't save twice. */
+  const sentKey = useRef<string | null>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
 
   // Each view (form / deposit) starts at the top.
@@ -88,16 +97,47 @@ function BookingFlow({
   }, [step]);
 
   const slotOk = dateKey !== null && hour !== null && isSlotOpen(booking, dateKey, hour);
-  const ready = items.length > 0 && slotOk && name.trim().length > 1;
+  const phoneOk = normalizePhone(phone) !== null;
+  const ready = items.length > 0 && slotOk && name.trim().length > 1 && phoneOk;
   const missing = [
     items.length === 0 && "a service",
     dateKey === null && "a date",
     (hour === null || !slotOk) && "a time",
     name.trim().length < 2 && "your name",
+    !phoneOk && "your phone number",
   ].filter(Boolean) as string[];
 
-  const details = ready ? { items, dateKey: dateKey!, hour: hour!, name, note } : null;
+  const details = ready ? { items, dateKey: dateKey!, hour: hour!, name, note, reference } : null;
   const from = q.isMinimum ? "from " : "";
+
+  /**
+   * Moves on at once, exactly as before saving existed, and saves in the background (not on
+   * the WhatsApp tap: waiting for a request before window.open gets it blocked on iOS Safari).
+   * If the save fails or is slow, the WhatsApp message just has no reference.
+   */
+  const continueToPayment = () => {
+    setStep("pay");
+    const input = {
+      itemIds: items.map((p) => p.id),
+      dateKey: dateKey!,
+      hour: hour!,
+      name: name.trim(),
+      phone,
+      note: note.trim(),
+      website,
+    };
+    const key = JSON.stringify(input);
+    if (key === sentKey.current) return;
+    sentKey.current = key;
+    setReference(undefined);
+    createBooking(input)
+      .then((res) => {
+        if (sentKey.current === key && res.reference) setReference(res.reference);
+      })
+      .catch(() => {
+        /* network or server error: the flow carries on without a reference */
+      });
+  };
 
   const finish = () => {
     clear();
@@ -313,6 +353,31 @@ function BookingFlow({
                 />
               </label>
               <label className="flex flex-col gap-2">
+                <span className="text-[14px]">Phone number</span>
+                <input
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
+                  type="tel"
+                  inputMode="tel"
+                  autoComplete="tel"
+                  maxLength={30}
+                  placeholder="e.g. 0803 123 4567"
+                  className="h-12 border border-line bg-bg px-4 text-[16px] outline-none transition-colors placeholder:text-muted/70 focus:border-accent"
+                />
+              </label>
+              {/* Honeypot: off-screen and skipped by keyboard and screen readers. */}
+              <div aria-hidden className="absolute left-[-9999px] h-px w-px overflow-hidden">
+                <label>
+                  Website
+                  <input
+                    value={website}
+                    onChange={(e) => setWebsite(e.target.value)}
+                    tabIndex={-1}
+                    autoComplete="off"
+                  />
+                </label>
+              </div>
+              <label className="flex flex-col gap-2">
                 <span className="text-[14px]">
                   Anything we should know? <span className="text-muted">(optional)</span>
                 </span>
@@ -384,7 +449,7 @@ function BookingFlow({
             {details ? (
               <button
                 type="button"
-                onClick={() => setStep("pay")}
+                onClick={continueToPayment}
                 className="inline-flex h-14 items-center justify-center gap-3 bg-accent px-8 text-[12px] font-semibold tracking-[0.22em] text-on-accent transition-colors duration-300 hover:bg-ink hover:text-bg"
               >
                 CONTINUE TO PAYMENT <ArrowRight className="size-4" />

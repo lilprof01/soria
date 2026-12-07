@@ -75,7 +75,9 @@ export function longDate(key: string) {
   return longFmt.format(asDate(key));
 }
 
-export function itemPriceLabel(item: PriceItem) {
+export function itemPriceLabel(
+  item: Pick<PriceItem, "showPrice" | "pricing" | "priceKobo"> & { priceMaxKobo?: number | null },
+) {
   if (!item.showPrice) return "price on enquiry";
   if (item.pricing === "range" && item.priceMaxKobo)
     return `${formatNaira(item.priceKobo)} to ${formatNaira(item.priceMaxKobo)}`;
@@ -86,7 +88,10 @@ export function itemPriceLabel(item: PriceItem) {
  * Totals use the listed (lowest) price. `isMinimum` is true when any item is
  * "from"/range or has no listed price, so the studio confirms the final amount.
  */
-export function quote(items: PriceItem[], depositPercent: number) {
+export function quote(
+  items: Pick<PriceItem, "showPrice" | "priceKobo" | "pricing">[],
+  depositPercent: number,
+) {
   const priced = items.filter((p) => p.showPrice);
   const totalKobo = priced.reduce((sum, p) => sum + p.priceKobo, 0);
   const depositKobo = Math.ceil((totalKobo * depositPercent) / 100 / 100) * 100;
@@ -100,13 +105,15 @@ export type BookingDetails = {
   hour: number;
   name: string;
   note: string;
+  /** Saved booking's reference (SOR-…); absent when the save failed or is still running. */
+  reference?: string;
 };
 
 /** Studio settings the WhatsApp booking message needs. */
 export type BookingConfig = { booking: BookingSettings; payment: Payment; whatsapp: string };
 
 export function bookingWhatsappLink(
-  { items, dateKey, hour, name, note }: BookingDetails,
+  { items, dateKey, hour, name, note, reference }: BookingDetails,
   { booking, payment, whatsapp }: BookingConfig,
 ) {
   const q = quote(items, booking.depositPercent);
@@ -114,6 +121,7 @@ export function bookingWhatsappLink(
   const lines = [
     `Hi Soria, I'd like to book an appointment.`,
     ``,
+    ...(reference ? [`Booking ref: ${reference}`] : []),
     `Name: ${name.trim()}`,
     `Date: ${longDate(dateKey)}`,
     `Time: ${hourLabel(hour)}`,
