@@ -1,6 +1,6 @@
 "use client";
 
-import { CalendarCheck, Home, UserRound, Users } from "lucide-react";
+import { CalendarCheck, GraduationCap, Home, Settings, Sparkles, Tag, UserRound, Users } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { Role } from "@/generated/prisma/enums";
@@ -10,11 +10,17 @@ import { SignOutButton } from "./sign-out";
 
 type Item = { href: string; label: string; icon: typeof Home; roles?: Role[] };
 
-// Later steps add content editors and images (admins).
+const MANAGERS: Role[] = ["SUPER_ADMIN", "ADMIN"];
+
+// Step 6 adds images, step 7 reviews (admins).
 const items: Item[] = [
   { href: "/admin", label: "Overview", icon: Home },
   { href: "/admin/bookings", label: "Bookings", icon: CalendarCheck },
-  { href: "/admin/users", label: "Team", icon: Users, roles: ["SUPER_ADMIN", "ADMIN"] },
+  { href: "/admin/services", label: "Services", icon: Sparkles, roles: MANAGERS },
+  { href: "/admin/prices", label: "Prices", icon: Tag, roles: MANAGERS },
+  { href: "/admin/training", label: "Training", icon: GraduationCap, roles: MANAGERS },
+  { href: "/admin/settings", label: "Settings", icon: Settings, roles: MANAGERS },
+  { href: "/admin/users", label: "Team", icon: Users, roles: MANAGERS },
   { href: "/admin/account", label: "Account", icon: UserRound },
 ];
 
