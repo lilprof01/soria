@@ -1,6 +1,8 @@
 import { Star } from "lucide-react";
+import Link from "next/link";
 import { Reveal, SplitWords } from "@/components/motion";
 import type { Review } from "@/content/site";
+import { ReviewImage } from "./review-image";
 
 export function Reviews({
   reviews,
@@ -35,12 +37,17 @@ export function Reviews({
               aria-hidden={i >= list.length}
               className="flex w-[320px] shrink-0 flex-col gap-6 border border-line bg-surface p-8 sm:w-[400px]"
             >
-              <div className="flex gap-1 text-accent" aria-label={`${r.rating} out of 5 stars`}>
-                {Array.from({ length: r.rating }).map((_, s) => (
-                  <Star key={s} className="size-4 fill-current" aria-hidden />
-                ))}
-              </div>
-              <p className="font-display text-[22px] leading-snug">&ldquo;{r.body}&rdquo;</p>
+              {r.image && (
+                <ReviewImage src={r.image.src} author={r.author} service={r.service} hiddenCopy={i >= list.length} />
+              )}
+              {r.rating > 0 && (
+                <div className="flex gap-1 text-accent" aria-label={`${r.rating} out of 5 stars`}>
+                  {Array.from({ length: r.rating }).map((_, s) => (
+                    <Star key={s} className="size-4 fill-current" aria-hidden />
+                  ))}
+                </div>
+              )}
+              {r.body && <p className="font-display text-[22px] leading-snug">&ldquo;{r.body}&rdquo;</p>}
               <div className="mt-auto flex items-center justify-between border-t border-line pt-5 text-[13px]">
                 <span className="font-medium">{r.author}</span>
                 <span className="tracking-[0.1em] text-muted">{r.service}</span>
@@ -48,6 +55,15 @@ export function Reviews({
             </li>
           ))}
         </ul>
+      </div>
+
+      <div className="container-luxe mt-12 flex justify-center">
+        <Link
+          href="/review"
+          className="text-[15px] tracking-[0.06em] text-muted underline-offset-4 transition-colors hover:text-accent-ink hover:underline"
+        >
+          Been to Soria? Leave a review →
+        </Link>
       </div>
     </section>
   );

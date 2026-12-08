@@ -274,7 +274,7 @@ async function MoneyThisMonth() {
 async function SiteSummary() {
   await requireRole(MANAGERS);
   const db = getDb();
-  const [services, servicesShown, prices, pricesShown, courses, coursesShown, reviews] = await Promise.all([
+  const [services, servicesShown, prices, pricesShown, courses, coursesShown, reviews, reviewsWaiting] = await Promise.all([
     db.service.count(),
     db.service.count({ where: { visible: true } }),
     db.priceItem.count(),
@@ -282,6 +282,7 @@ async function SiteSummary() {
     db.trainingCourse.count(),
     db.trainingCourse.count({ where: { visible: true } }),
     db.review.count({ where: { status: "APPROVED" } }),
+    db.review.count({ where: { status: "PENDING" } }),
   ]);
 
   const shown = (n: number, total: number) => (n === total ? "All on the site" : `${total - n} hidden`);
@@ -289,7 +290,12 @@ async function SiteSummary() {
     { value: servicesShown, label: "Services", hint: shown(servicesShown, services), href: "/admin/services" },
     { value: pricesShown, label: "Prices", hint: shown(pricesShown, prices), href: "/admin/prices" },
     { value: coursesShown, label: "Training courses", hint: shown(coursesShown, courses), href: "/admin/training" },
-    { value: reviews, label: "Reviews", hint: "Showing on the site" },
+    {
+      value: reviews,
+      label: "Reviews",
+      hint: reviewsWaiting ? `${reviewsWaiting} waiting for you` : "Showing on the site",
+      href: "/admin/reviews",
+    },
   ];
 
   return (
@@ -341,6 +347,12 @@ const activityLabel: Record<string, string> = {
   "image.upload": "uploaded a photo",
   "image.reset": "put a default photo back",
   "image.text": "edited a photo description",
+  "review.create": "added a review",
+  "review.update": "edited a review",
+  "review.approve": "put a review on the site",
+  "review.hide": "hid a review",
+  "review.delete": "deleted a review",
+  "review.move": "reordered reviews",
   "hours.update": "changed opening hours",
   "settings.booking.update": "changed booking rules",
   "settings.business.update": "changed studio details",

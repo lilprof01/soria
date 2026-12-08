@@ -66,35 +66,41 @@ export function Lightbox({
               <SlotImage src={img.src} fallback={img.fallback} alt={img.alt} fill sizes="90vw" quality={85} className="object-contain" />
             </motion.div>
           </AnimatePresence>
-          <div className="absolute bottom-6 left-1/2 -translate-x-1/2 text-[12px] tracking-[0.25em]">
-            {String(index + 1).padStart(2, "0")} / {String(images.length).padStart(2, "0")}
-            {img.label ? ` · ${img.label.toUpperCase()}` : ""}
-          </div>
+          {images.length > 1 && (
+            <div className="absolute bottom-6 left-1/2 -translate-x-1/2 text-[12px] tracking-[0.25em]">
+              {String(index + 1).padStart(2, "0")} / {String(images.length).padStart(2, "0")}
+              {img.label ? ` · ${img.label.toUpperCase()}` : ""}
+            </div>
+          )}
           <button type="button" aria-label="Close" onClick={onClose} className="absolute right-4 top-4 grid size-12 place-items-center rounded-full border border-white/20 hover:border-accent hover:text-accent">
             <X className="size-5" />
           </button>
-          <button
-            type="button"
-            aria-label="Previous image"
-            onClick={(e) => {
-              e.stopPropagation();
-              onChange((index - 1 + images.length) % images.length);
-            }}
-            className="absolute left-3 top-1/2 grid size-12 -translate-y-1/2 place-items-center rounded-full border border-white/20 hover:border-accent hover:text-accent sm:left-6"
-          >
-            <ChevronLeft className="size-5" />
-          </button>
-          <button
-            type="button"
-            aria-label="Next image"
-            onClick={(e) => {
-              e.stopPropagation();
-              onChange((index + 1) % images.length);
-            }}
-            className="absolute right-3 top-1/2 grid size-12 -translate-y-1/2 place-items-center rounded-full border border-white/20 hover:border-accent hover:text-accent sm:right-6"
-          >
-            <ChevronRight className="size-5" />
-          </button>
+          {images.length > 1 && (
+            <>
+              <button
+                type="button"
+                aria-label="Previous image"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onChange((index - 1 + images.length) % images.length);
+                }}
+                className="absolute left-3 top-1/2 grid size-12 -translate-y-1/2 place-items-center rounded-full border border-white/20 hover:border-accent hover:text-accent sm:left-6"
+              >
+                <ChevronLeft className="size-5" />
+              </button>
+              <button
+                type="button"
+                aria-label="Next image"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onChange((index + 1) % images.length);
+                }}
+                className="absolute right-3 top-1/2 grid size-12 -translate-y-1/2 place-items-center rounded-full border border-white/20 hover:border-accent hover:text-accent sm:right-6"
+              >
+                <ChevronRight className="size-5" />
+              </button>
+            </>
+          )}
         </motion.div>
       )}
     </AnimatePresence>

@@ -53,9 +53,13 @@ export type Review = {
   id: string;
   author: string;
   service: string;
+  /** Can be empty for an image review (e.g. a screenshot of a client's message). */
   body: string;
+  /** 1-5; 0 = no stars shown (image reviews only). */
   rating: number;
   visible: boolean;
+  /** Her uploaded screenshot or photo, already a Cloudinary delivery URL. */
+  image?: { src: string; width: number; height: number };
 };
 
 export type GalleryImage = {

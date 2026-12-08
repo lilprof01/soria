@@ -10,6 +10,7 @@ import {
   type Service,
   type TrainingCourse,
 } from "@/content/site";
+import { deliveryUrl } from "@/lib/media";
 import { getDb } from "@/server/db";
 import { contentTags, readOrFallback } from "./cache";
 
@@ -114,9 +115,21 @@ export async function getReviews(): Promise<Review[]> {
       const rows = await getDb().review.findMany({
         where: { status: "APPROVED" },
         orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }],
-        select: { id: true, author: true, service: true, body: true, rating: true },
+        select: {
+          id: true,
+          author: true,
+          service: true,
+          body: true,
+          rating: true,
+          image: { select: { url: true, width: true, height: true } },
+        },
       });
-      return rows.map((r) => ({ ...r, service: r.service ?? "", visible: true }));
+      return rows.map(({ image, ...r }) => ({
+        ...r,
+        service: r.service ?? "",
+        visible: true,
+        ...(image && { image: { src: deliveryUrl(image.url), width: image.width, height: image.height } }),
+      }));
     },
     () => siteReviews.filter((r) => r.visible),
   );

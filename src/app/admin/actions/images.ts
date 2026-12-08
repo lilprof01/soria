@@ -3,19 +3,13 @@
 import { refresh, updateTag } from "next/cache";
 import { z } from "zod";
 import { ALT_MAX, GALLERY_SLOTS, LABEL_MAX, mainSlots } from "@/lib/image-slots";
-import { MAX_UPLOAD_BYTES, MAX_UPLOAD_LABEL, UPLOAD_FORMATS } from "@/lib/media";
 import { logActivity } from "@/server/activity";
 import { fields, firstIssue, SAVE_FAILED, text, type EditorState } from "@/server/admin/content";
 import { MANAGERS, requireRole } from "@/server/auth/session";
 import { contentTags } from "@/server/content";
 import { getDb } from "@/server/db";
-import {
-  destroyAsset,
-  fetchAsset,
-  isOwnPublicId,
-  signUpload,
-  type UploadSignature,
-} from "@/server/media/cloudinary";
+import { removeIfUnused, upsertAsset, verifyUpload } from "@/server/media/assets";
+import { signUpload, type UploadSignature } from "@/server/media/cloudinary";
 
 const PATH = "/admin/images";
 const NO_SLOT = "That photo spot no longer exists. Reload the page.";
@@ -44,18 +38,6 @@ function saved() {
   refresh();
 }
 
-/** Deletes an upload (DB row + Cloudinary file) once no slot or review uses it. */
-async function removeIfUnused(assetId: string) {
-  const db = getDb();
-  const [slots, reviews] = await Promise.all([
-    db.imageSlot.count({ where: { assetId } }),
-    db.review.count({ where: { imageAssetId: assetId } }),
-  ]);
-  if (slots + reviews > 0) return;
-  const asset = await db.mediaAsset.delete({ where: { id: assetId }, select: { publicId: true } }).catch(() => null);
-  if (asset) await destroyAsset(asset.publicId);
-}
-
 export async function signImageUpload(
   key: string,
 ): Promise<{ error: string; upload?: never } | { upload: UploadSignature; error?: never }> {
@@ -70,34 +52,16 @@ export async function signImageUpload(
 export async function saveImageUpload(key: string, publicId: string): Promise<EditorState> {
   const me = await requireRole(MANAGERS, PATH);
   if (!(await slotKind(key))) return { error: NO_SLOT };
-  if (typeof publicId !== "string" || !isOwnPublicId(publicId)) return { error: "That upload isn't valid. Try again." };
 
   let oldAssetId: string | null = null;
   try {
-    const asset = await fetchAsset(publicId);
-    if (!asset) return { error: "The upload didn't arrive. Try again." };
-    const formatOk = (UPLOAD_FORMATS as readonly string[]).includes(asset.format);
-    if (!formatOk || asset.bytes > MAX_UPLOAD_BYTES) {
-      await destroyAsset(publicId);
-      return { error: formatOk ? `That photo is over ${MAX_UPLOAD_LABEL}.` : "Use a JPG, PNG or WebP photo." };
-    }
+    const verified = await verifyUpload(publicId);
+    if (!verified.upload) return { error: verified.error };
+    const asset = verified.upload;
 
     const db = getDb();
     oldAssetId = await db.$transaction(async (tx) => {
-      const media = await tx.mediaAsset.upsert({
-        where: { publicId },
-        create: {
-          publicId,
-          url: asset.secureUrl,
-          width: asset.width,
-          height: asset.height,
-          bytes: asset.bytes,
-          format: asset.format,
-          uploadedById: me.id,
-        },
-        update: {},
-        select: { id: true },
-      });
+      const media = await upsertAsset(tx, asset, me.id);
       const before = await tx.imageSlot.findUnique({ where: { key }, select: { assetId: true } });
       await tx.imageSlot.upsert({
         where: { key },
@@ -120,7 +84,7 @@ export async function saveImageUpload(key: string, publicId: string): Promise<Ed
   }
 
   saved();
-  if (oldAssetId) await removeIfUnused(oldAssetId).catch((e) => console.error("[images] cleanup failed", e));
+  await removeIfUnused(oldAssetId);
   return { success: "Photo saved. It's on the site now." };
 }
 
@@ -143,7 +107,7 @@ export async function resetImage(key: string): Promise<EditorState> {
   }
 
   saved();
-  await removeIfUnused(oldAssetId).catch((e) => console.error("[images] cleanup failed", e));
+  await removeIfUnused(oldAssetId);
   return { success: "Default photo back on the site." };
 }
 

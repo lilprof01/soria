@@ -1,6 +1,17 @@
 "use client";
 
-import { CalendarCheck, GraduationCap, Home, ImageIcon, Settings, Sparkles, Tag, UserRound, Users } from "lucide-react";
+import {
+  CalendarCheck,
+  GraduationCap,
+  Home,
+  ImageIcon,
+  MessageSquareQuote,
+  Settings,
+  Sparkles,
+  Tag,
+  UserRound,
+  Users,
+} from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { Role } from "@/generated/prisma/enums";
@@ -20,6 +31,7 @@ const items: Item[] = [
   { href: "/admin/prices", label: "Prices", icon: Tag, roles: MANAGERS },
   { href: "/admin/training", label: "Training", icon: GraduationCap, roles: MANAGERS },
   { href: "/admin/images", label: "Photos", icon: ImageIcon, roles: MANAGERS },
+  { href: "/admin/reviews", label: "Reviews", icon: MessageSquareQuote, roles: MANAGERS },
   { href: "/admin/settings", label: "Settings", icon: Settings, roles: MANAGERS },
   { href: "/admin/users", label: "Team", icon: Users, roles: MANAGERS },
   { href: "/admin/account", label: "Account", icon: UserRound },
