@@ -46,9 +46,13 @@ export async function reviewServiceNames(): Promise<string[]> {
 }
 
 /** Saved as PENDING: never shown until she approves it. */
-export async function saveCustomerReview(input: z.output<typeof publicReviewSchema>, ipHash: string) {
-  await getDb().review.create({
+export async function saveCustomerReview(
+  input: z.output<typeof publicReviewSchema>,
+  ipHash: string,
+): Promise<string> {
+  const row = await getDb().review.create({
     data: { ...input, source: "CUSTOMER", status: "PENDING", ipHash },
     select: { id: true },
   });
+  return row.id;
 }

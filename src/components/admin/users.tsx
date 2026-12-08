@@ -44,7 +44,7 @@ export function CreateUserForm({ canAssignSuper }: { canAssignSuper: boolean }) 
           ADD AND GET INVITE LINK
         </SubmitButton>
       </form>
-      {state.link && state.linkFor && <CopyLink link={state.link} label={state.linkFor} />}
+      {state.link && state.linkFor && <CopyLink link={state.link} label={state.linkFor} note={state.emailNote} />}
     </div>
   );
 }
@@ -110,7 +110,9 @@ export function UserRowActions({
         </form>
       </div>
       <FormMessage error={error} />
-      {linkState.link && linkState.linkFor && <CopyLink link={linkState.link} label={linkState.linkFor} />}
+      {linkState.link && linkState.linkFor && (
+        <CopyLink link={linkState.link} label={linkState.linkFor} note={linkState.emailNote} />
+      )}
     </div>
   );
 }

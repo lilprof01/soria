@@ -1,6 +1,7 @@
 "use server";
 
 import { refresh, updateTag } from "next/cache";
+import { after } from "next/server";
 import { z } from "zod";
 import { formatPhone, normalizePhone } from "@/lib/phone";
 import { toMinutes } from "@/lib/hours";
@@ -11,6 +12,9 @@ import { verifyPassword } from "@/server/auth/password";
 import { MANAGERS, requireRole } from "@/server/auth/session";
 import { contentTags } from "@/server/content";
 import { getDb } from "@/server/db";
+import { notifyBankChanged } from "@/server/mail/notify";
+import type { BankDetails } from "@/server/mail/templates";
+import { requestOrigin } from "@/server/request-origin";
 
 const PATH = "/admin/settings";
 
@@ -218,7 +222,7 @@ const WRONG_PASSWORD = "That password isn't right.";
 /**
  * Customers send deposits to these details, so a change needs the signed-in person's
  * password again. Wrong tries count as failed logins (same 5 per 15 minutes lockout).
- * Step 8 adds an email to the super admin on every change.
+ * Every change emails all active super admins.
  */
 export async function updateBankDetails(_prev: EditorState, formData: FormData): Promise<EditorState> {
   const me = await requireRole(MANAGERS, PATH);
@@ -227,6 +231,7 @@ export async function updateBankDetails(_prev: EditorState, formData: FormData):
   );
   if (!parsed.success) return { error: firstIssue(parsed.error) };
   const { password, ...bank } = parsed.data;
+  let before: BankDetails | null = null;
 
   try {
     const db = getDb();
@@ -242,7 +247,7 @@ export async function updateBankDetails(_prev: EditorState, formData: FormData):
       return { error: WRONG_PASSWORD };
     }
 
-    const before = await db.businessSettings.findUnique({
+    before = await db.businessSettings.findUnique({
       where: { id: 1 },
       select: { bankName: true, accountNumber: true, accountName: true },
     });
@@ -260,5 +265,37 @@ export async function updateBankDetails(_prev: EditorState, formData: FormData):
   }
   updateTag(contentTags.settings);
   refresh();
+
+  // Warn every super admin, after the response: the change is saved whatever email does.
+  try {
+    const change = { by: me.name, at: new Date(), before, after: bank };
+    const origin = await requestOrigin();
+    after(() => notifyBankChanged(change, origin));
+  } catch (error) {
+    console.error("[settings] could not schedule bank email", error);
+  }
   return { success: "Bank details changed. New bookings show them now." };
+}
+
+const notifySchema = z.object({
+  notifyEmail: optionalText(120).pipe(z.email("Enter a valid email address, or leave it empty.").nullable()),
+});
+
+/** Extra address for new-booking and new-review emails (admins get them anyway). Never public. */
+export async function updateNotifyEmail(_prev: EditorState, formData: FormData): Promise<EditorState> {
+  const me = await requireRole(MANAGERS, PATH);
+  const parsed = notifySchema.safeParse(fields(formData, ["notifyEmail"] as const));
+  if (!parsed.success) return { error: firstIssue(parsed.error) };
+  const notifyEmail = parsed.data.notifyEmail?.toLowerCase() ?? null;
+
+  try {
+    await getDb().businessSettings.update({ where: { id: 1 }, data: { notifyEmail } });
+    await logActivity({ userId: me.id, action: "settings.notify.update", entity: "BusinessSettings", entityId: "1" });
+  } catch (error) {
+    console.error("[settings] notify email update failed", error);
+    return { error: SAVE_FAILED };
+  }
+  // Nothing public reads notifyEmail, so no cache tag to update.
+  refresh();
+  return { success: "Saved." };
 }

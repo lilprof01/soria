@@ -1,7 +1,10 @@
 "use server";
 
+import { after } from "next/server";
 import { clientIpHash } from "@/server/auth/lockout";
 import { bookingInputSchema, isRateLimited, saveBooking, type BookingInput } from "@/server/bookings";
+import { notifyNewBooking } from "@/server/mail/notify";
+import { requestOrigin } from "@/server/request-origin";
 
 export type CreateBookingResult = { reference: string } | { reference: null };
 
@@ -27,7 +30,15 @@ export async function createBooking(input: BookingInput): Promise<CreateBookingR
       console.warn("[booking] rejected:", result.reason);
       return { reference: null };
     }
-    return { reference: result.reference };
+    // Email the studio after the response is sent: never slows or breaks the booking.
+    const { reference } = result;
+    try {
+      const origin = await requestOrigin();
+      after(() => notifyNewBooking(reference, origin));
+    } catch (error) {
+      console.error("[booking] could not schedule email", error);
+    }
+    return { reference };
   } catch (error) {
     console.error("[booking] save failed", error);
     return { reference: null };

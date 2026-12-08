@@ -1,6 +1,5 @@
 "use server";
 
-import { headers } from "next/headers";
 import { refresh } from "next/cache";
 import { z } from "zod";
 import type { Role } from "@/generated/prisma/client";
@@ -8,17 +7,45 @@ import { logActivity } from "@/server/activity";
 import { MANAGERS, requireRole, type SessionUser } from "@/server/auth/session";
 import { issueAuthToken, setPasswordPath } from "@/server/auth/tokens";
 import { getDb } from "@/server/db";
+import { sendMail, type SendResult } from "@/server/mail/send";
+import { inviteMail, resetMail } from "@/server/mail/templates";
+import { requestOrigin } from "@/server/request-origin";
 
-export type UserFormState = { error?: string; link?: string; linkFor?: string };
+export type UserFormState = { error?: string; link?: string; linkFor?: string; emailNote?: string };
 
 const roleSchema = z.enum(["SUPER_ADMIN", "ADMIN", "STAFF"]);
 
 /** Absolute link on whatever host served this request (localhost, preview or live). */
 async function absoluteLink(path: string): Promise<string> {
-  const h = await headers();
-  const host = h.get("x-forwarded-host") ?? h.get("host") ?? "localhost:3110";
-  const proto = h.get("x-forwarded-proto") ?? (host.startsWith("localhost") ? "http" : "https");
-  return `${proto}://${host}${path}`;
+  return `${await requestOrigin()}${path}`;
+}
+
+async function studioName(): Promise<string> {
+  const s = await getDb().businessSettings.findUnique({ where: { id: 1 }, select: { name: true } });
+  return s?.name ?? "Soria Beauty Studio";
+}
+
+/**
+ * Emails the link too (the copyable link stays the main way). Waits for the answer, at
+ * most ~8s, so the page can say whether it went out. Never throws.
+ */
+async function emailLink(
+  kind: "INVITE" | "RESET",
+  to: { name: string; email: string; role: Role },
+  inviter: string,
+  link: string,
+): Promise<string> {
+  let result: SendResult = "failed";
+  try {
+    const studio = await studioName();
+    const mail = kind === "INVITE" ? inviteMail(studio, to, inviter, link) : resetMail(studio, to, link);
+    result = await sendMail({ ...mail, to: to.email });
+  } catch (error) {
+    console.error("[users] link email failed", error);
+  }
+  if (result === "sent") return `Also emailed to ${to.email}.`;
+  if (result === "off") return "Email isn't set up yet, so copy the link and send it to them on WhatsApp.";
+  return "The email didn't go through, so copy the link and send it to them on WhatsApp.";
 }
 
 /** ADMIN may hand out ADMIN or STAFF; only SUPER_ADMIN may create or touch a SUPER_ADMIN. */
@@ -26,14 +53,14 @@ function canAssign(me: SessionUser, role: Role): boolean {
   return me.role === "SUPER_ADMIN" || role !== "SUPER_ADMIN";
 }
 
-type Target = { id: string; name: string; role: Role; active: boolean; passwordHash: string | null };
+type Target = { id: string; name: string; email: string; role: Role; active: boolean; passwordHash: string | null };
 
 async function loadTarget(me: SessionUser, userId: unknown): Promise<Target | string> {
   if (typeof userId !== "string" || !userId) return "That account no longer exists.";
   if (userId === me.id) return "Change your own account from the Account page.";
   const target = await getDb().user.findUnique({
     where: { id: userId },
-    select: { id: true, name: true, role: true, active: true, passwordHash: true },
+    select: { id: true, name: true, email: true, role: true, active: true, passwordHash: true },
   });
   if (!target) return "That account no longer exists.";
   if (!canAssign(me, target.role)) return "Only a super admin can change a super admin.";
@@ -61,7 +88,10 @@ export async function createUser(_prev: UserFormState, formData: FormData): Prom
     if (await db.user.findUnique({ where: { email: parsed.data.email }, select: { id: true } })) {
       return { error: "Someone already has that email." };
     }
-    const user = await db.user.create({ data: parsed.data, select: { id: true, name: true } });
+    const user = await db.user.create({
+      data: parsed.data,
+      select: { id: true, name: true, email: true, role: true },
+    });
     const link = await absoluteLink(setPasswordPath(await issueAuthToken(user.id, "INVITE")));
     await logActivity({
       userId: me.id,
@@ -70,8 +100,9 @@ export async function createUser(_prev: UserFormState, formData: FormData): Prom
       entityId: user.id,
       details: { role: parsed.data.role },
     });
+    const emailNote = await emailLink("INVITE", user, me.name, link);
     refresh();
-    return { link, linkFor: `${user.name}'s invite link (works once, for 24 hours)` };
+    return { link, linkFor: `${user.name}'s invite link (works once, for 24 hours)`, emailNote };
   } catch (error) {
     console.error("[users] create failed", error);
     return { error: "Something went wrong. Please try again." };
@@ -89,8 +120,10 @@ export async function issueLink(_prev: UserFormState, formData: FormData): Promi
     const kind = target.passwordHash ? "RESET" : "INVITE";
     const link = await absoluteLink(setPasswordPath(await issueAuthToken(target.id, kind)));
     await logActivity({ userId: me.id, action: `user.link.${kind.toLowerCase()}`, entity: "User", entityId: target.id });
+    const emailNote = await emailLink(kind, target, me.name, link);
     return {
       link,
+      emailNote,
       linkFor:
         kind === "INVITE"
           ? `${target.name}'s new invite link (works once, for 24 hours)`

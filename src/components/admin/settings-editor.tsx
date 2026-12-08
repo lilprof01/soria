@@ -4,6 +4,7 @@ import {
   updateBankDetails,
   updateBookingRules,
   updateBusiness,
+  updateNotifyEmail,
   updateOpeningHours,
 } from "@/app/admin/actions/settings";
 import { hhmm } from "@/lib/hours";
@@ -114,6 +115,26 @@ export function BusinessForm({ s }: { s: SettingsRow }) {
           </div>
         </div>
       </details>
+    </EditorForm>
+  );
+}
+
+export function NotifyForm({ notifyEmail }: { notifyEmail: string | null }) {
+  return (
+    <EditorForm action={updateNotifyEmail} submitLabel="SAVE">
+      <Field
+        label="Notification email (optional)"
+        hint="New bookings and reviews waiting for approval are emailed here, as well as to every super admin and admin. Never shown on the site."
+      >
+        <input
+          name="notifyEmail"
+          type="email"
+          maxLength={120}
+          autoComplete="off"
+          defaultValue={notifyEmail ?? ""}
+          className={inputClass}
+        />
+      </Field>
     </EditorForm>
   );
 }

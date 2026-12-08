@@ -63,7 +63,7 @@ export function FormMessage({ error, success }: { error?: string; success?: stri
 }
 
 /** A one-time link the admin sends on WhatsApp until emails arrive (step 8). */
-export function CopyLink({ link, label }: { link: string; label: string }) {
+export function CopyLink({ link, label, note }: { link: string; label: string; note?: string }) {
   const [copied, setCopied] = useState(false);
   return (
     <div className="flex flex-col gap-2 border border-accent/40 bg-surface p-4">
@@ -83,6 +83,7 @@ export function CopyLink({ link, label }: { link: string; label: string }) {
           {copied ? <Check className="size-4" /> : <Copy className="size-4" />}
         </button>
       </div>
+      {note && <p className="text-[13px] text-muted">{note}</p>}
     </div>
   );
 }

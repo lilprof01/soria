@@ -1,7 +1,7 @@
 import "server-only";
 import { z } from "zod";
 
-// Grows with each backend step (AUTH_SECRET, CLOUDINARY_*, RESEND_API_KEY).
+// AUTH_SECRET is read on its own in server/auth/jwt.ts.
 const envSchema = z.object({
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
   DATABASE_URL: z.url(),
@@ -9,6 +9,10 @@ const envSchema = z.object({
   CLOUDINARY_CLOUD_NAME: z.string().min(1).optional(),
   CLOUDINARY_API_KEY: z.string().min(1).optional(),
   CLOUDINARY_API_SECRET: z.string().min(1).optional(),
+  // Optional: without both, emails are only logged (see server/mail). EMAIL_FROM like
+  // "Soria Beauty Studio <bookings@soria.com.ng>", on a domain verified in Resend.
+  RESEND_API_KEY: z.string().min(1).optional(),
+  EMAIL_FROM: z.string().min(3).optional(),
 });
 
 export type Env = z.infer<typeof envSchema>;

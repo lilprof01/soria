@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { BankForm, BookingRulesForm, BusinessForm, HoursForm } from "@/components/admin/settings-editor";
+import { BankForm, BookingRulesForm, BusinessForm, HoursForm, NotifyForm } from "@/components/admin/settings-editor";
 import { labelClass } from "@/components/admin/styles";
 import { MANAGERS, requireRole } from "@/server/auth/session";
 import { getDb } from "@/server/db";
@@ -10,7 +10,7 @@ export default async function SettingsPage() {
   await requireRole(MANAGERS, "/admin/settings");
   const db = getDb();
   const [settings, hours] = await Promise.all([
-    db.businessSettings.findUnique({ where: { id: 1 }, omit: { notifyEmail: true, updatedAt: true } }),
+    db.businessSettings.findUnique({ where: { id: 1 }, omit: { updatedAt: true } }),
     db.openingHours.findMany({ orderBy: { weekday: "asc" } }),
   ]);
 
@@ -49,6 +49,11 @@ export default async function SettingsPage() {
           <section className="flex flex-col gap-5">
             <h2 className={labelClass}>BANK DETAILS FOR DEPOSITS</h2>
             <BankForm s={settings} />
+          </section>
+
+          <section className="flex flex-col gap-5">
+            <h2 className={labelClass}>EMAIL NOTIFICATIONS</h2>
+            <NotifyForm notifyEmail={settings.notifyEmail} />
           </section>
 
           <section className="flex flex-col gap-5">

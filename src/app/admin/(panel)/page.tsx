@@ -357,6 +357,7 @@ const activityLabel: Record<string, string> = {
   "settings.booking.update": "changed booking rules",
   "settings.business.update": "changed studio details",
   "settings.bank.update": "changed bank details",
+  "settings.notify.update": "changed the notification email",
   "user.create": "invited a team member",
   "user.role": "changed a team member's role",
   "auth.password.change": "changed their password",
