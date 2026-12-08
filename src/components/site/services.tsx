@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { SlotImage } from "@/components/slot-image";
 import { ArrowUpRight } from "lucide-react";
 import { Reveal, SplitWords } from "@/components/motion";
 import { BookButton } from "@/components/booking/book-button";
@@ -46,7 +46,7 @@ export function Services({ services }: { services: Service[] }) {
             <Reveal as="li" key={s.id} delay={i * 0.05} y={24} className="border-b border-line">
               <div className="group grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-5 gap-y-4 py-6 sm:gap-x-8 lg:grid-cols-[60px_minmax(0,1.3fr)_minmax(0,1fr)_160px_150px] lg:py-8">
                 <div className="relative size-20 overflow-hidden sm:size-24 lg:hidden">
-                  <Image src={s.image} alt="" fill sizes="96px" className="object-cover" />
+                  <SlotImage src={s.image} fallback={s.imageFallback} alt="" fill sizes="96px" className="object-cover" />
                 </div>
                 <span className="hidden text-xs tracking-[0.2em] text-accent-ink lg:block">
                   0{i + 1}

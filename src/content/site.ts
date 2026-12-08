@@ -13,6 +13,8 @@ export type Service = {
   showPrice: boolean;
   durationMins: number;
   image: string;
+  /** Set when `image` is her upload: the bundled photo to show if it fails to load. */
+  imageFallback?: string;
   visible: boolean;
   sortOrder: number;
 };
@@ -61,6 +63,8 @@ export type GalleryImage = {
   src: string;
   alt: string;
   label: string;
+  /** Set when `src` is her upload: the bundled photo to show if it fails to load. */
+  fallback?: string;
 };
 
 export type OpeningHours = { days: string; hours: string };

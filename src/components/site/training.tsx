@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { SlotImage } from "@/components/slot-image";
 import { ArrowUpRight, Check } from "lucide-react";
 import { Parallax, Reveal, SplitWords } from "@/components/motion";
 import type { ImageDefault } from "@/content/images";
@@ -21,7 +21,7 @@ export function Training({
   return (
     <section id="training" className="grain relative overflow-hidden bg-night py-24 text-cream lg:py-36">
       <Parallax className="!absolute inset-0 opacity-25" distance={120}>
-        <Image src={image.src} alt={image.alt} fill sizes="100vw" className="object-cover" />
+        <SlotImage src={image.src} fallback={image.fallback} alt={image.alt} fill sizes="100vw" className="object-cover" />
       </Parallax>
       <div className="absolute inset-0 bg-gradient-to-b from-night via-night/85 to-night" />
 

@@ -40,7 +40,7 @@ export default async function ServicesPage() {
         <div className="flex flex-col gap-2">
           <h2 className={labelClass}>ADD A SERVICE</h2>
           <p className="text-[14px] text-muted">
-            A new service shows the main studio photo until its own photo can be added.
+            A new service shows the main studio photo until you upload its own on the Photos page.
           </p>
         </div>
         <AddServiceForm />

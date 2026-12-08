@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import { SlotImage } from "@/components/slot-image";
 import { motion, useScroll, useTransform } from "motion/react";
 import { useRef } from "react";
 import { ArrowDown, ArrowUpRight } from "lucide-react";
@@ -127,8 +127,9 @@ export function Hero({
                 transition={{ duration: 2.2, ease }}
                 className="absolute inset-0"
               >
-                <Image
+                <SlotImage
                   src={image.src}
+                  fallback={image.fallback}
                   alt={image.alt}
                   fill
                   preload

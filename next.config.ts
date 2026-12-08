@@ -7,7 +7,8 @@ const nextConfig: NextConfig = {
   images: {
     formats: ["image/avif", "image/webp"],
     qualities: [75, 85],
-    remotePatterns: [{ protocol: "https", hostname: "res.cloudinary.com" }],
+    // Only uploads (any cloud name), no query strings.
+    remotePatterns: [{ protocol: "https", hostname: "res.cloudinary.com", pathname: "/*/image/upload/**", search: "" }],
   },
 };
 

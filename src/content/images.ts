@@ -12,6 +12,8 @@ export type ImageDefault = {
   src: string;
   /** Default alt text. Empty for purely decorative images. */
   alt: string;
+  /** Set only when `src` is her upload: the bundled photo to show if the upload fails to load. */
+  fallback?: string;
 };
 
 const d = (file: string, alt: string): ImageDefault => ({ src: `/images/defaults/${file}`, alt });

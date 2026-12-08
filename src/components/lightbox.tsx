@@ -1,12 +1,12 @@
 "use client";
 
-import Image from "next/image";
+import { SlotImage } from "@/components/slot-image";
 import { AnimatePresence, motion } from "motion/react";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { useEffect } from "react";
 import { useLenis } from "lenis/react";
 
-export type LightboxImage = { src: string; alt: string; label?: string };
+export type LightboxImage = { src: string; alt: string; label?: string; fallback?: string };
 
 export function Lightbox({
   images,
@@ -63,7 +63,7 @@ export function Lightbox({
               className="relative h-[78vh] w-full max-w-5xl"
               onClick={(e) => e.stopPropagation()}
             >
-              <Image src={img.src} alt={img.alt} fill sizes="90vw" quality={85} className="object-contain" />
+              <SlotImage src={img.src} fallback={img.fallback} alt={img.alt} fill sizes="90vw" quality={85} className="object-contain" />
             </motion.div>
           </AnimatePresence>
           <div className="absolute bottom-6 left-1/2 -translate-x-1/2 text-[12px] tracking-[0.25em]">

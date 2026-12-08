@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import { SlotImage } from "@/components/slot-image";
 import { motion, useScroll, useTransform } from "motion/react";
 import { useLayoutEffect, useRef, useState } from "react";
 import { Plus } from "lucide-react";
@@ -49,8 +49,9 @@ export function Gallery({
       aria-label={`View ${g.alt}`}
       className={`group relative shrink-0 snap-start overflow-hidden bg-surface-2 ${shapes[i % shapes.length]} max-lg:h-[440px] max-lg:w-[300px]`}
     >
-      <Image
+      <SlotImage
         src={g.src}
+        fallback={g.fallback}
         alt={g.alt}
         fill
         sizes="(min-width:1024px) 40vw, 300px"

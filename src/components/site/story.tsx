@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { SlotImage } from "@/components/slot-image";
 import { ClipReveal, Parallax, Reveal, SplitWords } from "@/components/motion";
 import type { ImageDefault } from "@/content/images";
 import { storyParagraphs } from "@/content/copy";
@@ -11,12 +11,12 @@ export function Story({ business, images }: { business: Business; images: [Image
         <div className="relative h-[560px] sm:h-[680px]">
           <ClipReveal className="absolute left-0 top-0 h-[78%] w-[72%]">
             <Parallax className="h-full w-full" distance={50}>
-              <Image src={images[0].src} alt={images[0].alt} fill sizes="(min-width:1024px) 36vw, 72vw" className="object-cover" />
+              <SlotImage src={images[0].src} fallback={images[0].fallback} alt={images[0].alt} fill sizes="(min-width:1024px) 36vw, 72vw" className="object-cover" />
             </Parallax>
           </ClipReveal>
           <ClipReveal delay={0.25} className="absolute bottom-0 right-0 h-[48%] w-[52%] border-8 border-surface">
             <Parallax className="h-full w-full" distance={30}>
-              <Image src={images[1].src} alt={images[1].alt} fill sizes="(min-width:1024px) 26vw, 52vw" className="object-cover" />
+              <SlotImage src={images[1].src} fallback={images[1].fallback} alt={images[1].alt} fill sizes="(min-width:1024px) 26vw, 52vw" className="object-cover" />
             </Parallax>
           </ClipReveal>
           <Reveal delay={0.5} className="absolute right-2 top-6 grid size-28 place-items-center rounded-full bg-accent text-center font-display text-[15px] leading-tight text-on-accent sm:size-32 sm:text-base">

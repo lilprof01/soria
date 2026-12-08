@@ -48,9 +48,10 @@ export async function getSiteContent(): Promise<SiteContent> {
     ]);
 
   const services = serviceRows.map((s) => {
-    const key = `service:${s.slug}` as ImageKey;
-    // A service added later in the back office has no bundled default yet.
-    const image = media.images[key] ?? defaultImage("hero");
+    const upload = media.serviceUploads[s.slug];
+    if (upload) return { ...s, image: upload.src, imageFallback: upload.fallback };
+    // A service added in the back office has no bundled default: it borrows the hero photo.
+    const image = media.images[`service:${s.slug}` as ImageKey] ?? defaultImage("hero");
     return { ...s, image: image.src };
   });
 
