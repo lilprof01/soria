@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { BookingControls } from "@/components/admin/bookings";
-import { buttonClass, inputClass } from "@/components/admin/styles";
+import { BookingCard, BookingToolbar } from "@/components/admin/bookings";
 import { booking as bookingSettings } from "@/content/site";
 import type { Prisma } from "@/generated/prisma/client";
+import type { BookingStatus, DepositStatus } from "@/generated/prisma/enums";
 import { hourLabel, itemPriceLabel } from "@/lib/booking";
+import { type InboxParams, inboxHref, sortLabels } from "@/lib/booking-inbox";
+import { bookingStatusLabel, depositStatusLabel } from "@/lib/booking-status";
 import { formatPhone } from "@/lib/phone";
 import { cn, formatNaira } from "@/lib/utils";
 import {
@@ -50,11 +52,19 @@ export default async function BookingsPage({ searchParams }: PageProps<"/admin/b
   const q = typeof sp.q === "string" ? sp.q.trim().slice(0, 60) : "";
   // A quick filter (from the overview tiles) replaces the view tabs.
   const filter: BookingFilter | null = isBookingFilter(sp.filter) ? sp.filter : null;
+  const status = typeof sp.status === "string" && sp.status in bookingStatusLabel ? (sp.status as BookingStatus) : null;
+  const deposit =
+    typeof sp.deposit === "string" && sp.deposit in depositStatusLabel ? (sp.deposit as DepositStatus) : null;
+  const sort = typeof sp.sort === "string" && sp.sort in sortLabels ? (sp.sort as keyof typeof sortLabels) : null;
+  const params: InboxParams = { view, q, filter, status, deposit, sort };
 
   const today = studioToday();
   const where: Prisma.BookingWhereInput = filter ? bookingFilterWhere(filter, today) : {};
   if (!filter && view === "upcoming") Object.assign(where, { date: { gte: today }, status: { not: "CANCELLED" } });
   if (!filter && view === "past") where.date = { lt: today };
+  // Status filters win over the view's "hide cancelled" rule, so Cancelled can be picked.
+  if (status) where.status = status;
+  if (deposit) where.depositStatus = deposit;
   if (q) {
     const digits = q.replace(/\D/g, "");
     where.OR = [
@@ -67,12 +77,7 @@ export default async function BookingsPage({ searchParams }: PageProps<"/admin/b
 
   const bookings = await getDb().booking.findMany({
     where,
-    orderBy:
-      filter || view === "upcoming"
-        ? [{ date: "asc" }, { startHour: "asc" }]
-        : view === "past"
-          ? [{ date: "desc" }, { startHour: "desc" }]
-          : [{ createdAt: "desc" }],
+    orderBy: orderFor(sort ?? (filter || view === "upcoming" ? "soonest" : view === "past" ? "latest" : "sent")),
     take: LIMIT,
     include: {
       items: { orderBy: { id: "asc" } },
@@ -90,12 +95,12 @@ export default async function BookingsPage({ searchParams }: PageProps<"/admin/b
         </p>
       </div>
 
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-4">
         <nav className="flex gap-1" aria-label="Which bookings">
           {(Object.keys(views) as View[]).map((v) => (
             <Link
               key={v}
-              href={`/admin/bookings?view=${v}${q ? `&q=${encodeURIComponent(q)}` : ""}`}
+              href={inboxHref({ ...params, view: v, filter: null })}
               aria-current={!filter && v === view ? "page" : undefined}
               className={cn(
                 "flex h-10 items-center px-4 text-[15px] transition-colors",
@@ -106,26 +111,13 @@ export default async function BookingsPage({ searchParams }: PageProps<"/admin/b
             </Link>
           ))}
         </nav>
-        <form action="/admin/bookings" className="flex gap-2">
-          <input type="hidden" name="view" value={view} />
-          {filter && <input type="hidden" name="filter" value={filter} />}
-          <input
-            name="q"
-            defaultValue={q}
-            placeholder="Reference, name or phone"
-            aria-label="Search bookings"
-            className={cn(inputClass, "h-10 sm:w-64")}
-          />
-          <button type="submit" className={cn(buttonClass.quiet, "h-10 px-4")}>
-            SEARCH
-          </button>
-        </form>
+        <BookingToolbar params={params} />
       </div>
 
       {filter && (
         <p className="-mt-4 text-[15px] text-muted">
           Showing: <span className="text-ink">{bookingFilters[filter]}</span> ·{" "}
-          <Link href={`/admin/bookings${q ? `?q=${encodeURIComponent(q)}` : ""}`} className="underline underline-offset-4 hover:text-accent-ink">
+          <Link href={inboxHref({ ...params, view: "", filter: null })} className="underline underline-offset-4 hover:text-accent-ink">
             Show all
           </Link>
         </p>
@@ -133,7 +125,7 @@ export default async function BookingsPage({ searchParams }: PageProps<"/admin/b
 
       {bookings.length === 0 ? (
         <p className="border-y border-line py-10 text-center text-[15px] text-muted">
-          {q ? `No bookings match "${q}".` : filter ? `Nothing here right now.` : view === "upcoming" ? "No upcoming bookings." : "No bookings yet."}
+          {q ? `No bookings match "${q}".` : status || deposit ? "No bookings match these filters." : filter ? `Nothing here right now.` : view === "upcoming" ? "No upcoming bookings." : "No bookings yet."}
         </p>
       ) : (
         <ul className="flex flex-col divide-y divide-line border-y border-line">
@@ -141,19 +133,20 @@ export default async function BookingsPage({ searchParams }: PageProps<"/admin/b
             const from = b.totalIsMinimum ? "from " : "";
             const hasPrice = b.items.some((i) => i.showPrice);
             return (
-              <li key={b.id} className="flex flex-col gap-4 py-6">
-                <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-                  <p className="text-[17px]">
-                    {dayFormat.format(b.date)} · {hourLabel(b.startHour)}
-                    {b.status === "NEW" && (
-                      <span className="ml-3 bg-accent px-2 py-0.5 align-middle text-[11px] font-semibold tracking-[0.18em] text-on-accent">
-                        NEW
-                      </span>
-                    )}
+              <BookingCard
+                key={b.id}
+                id={b.id}
+                status={b.status}
+                depositStatus={b.depositStatus}
+                when={`${dayFormat.format(b.date)} · ${hourLabel(b.startHour)}`}
+                reference={b.reference}
+                footer={
+                  <p className="text-[13px] text-muted">
+                    Sent {sentFormat.format(b.createdAt)}
+                    {b.handledBy && ` · last changed by ${b.handledBy.name}`}
                   </p>
-                  <p className="font-mono text-[14px] text-muted">{b.reference}</p>
-                </div>
-
+                }
+              >
                 <div className="flex flex-col gap-1 text-[15px]">
                   <p>
                     {b.name} ·{" "}
@@ -186,14 +179,7 @@ export default async function BookingsPage({ searchParams }: PageProps<"/admin/b
                   )}
                   {b.note && <p className="mt-1 border-l-2 border-accent/50 pl-3 text-muted">{b.note}</p>}
                 </div>
-
-                <BookingControls id={b.id} status={b.status} depositStatus={b.depositStatus} />
-
-                <p className="text-[13px] text-muted">
-                  Sent {sentFormat.format(b.createdAt)}
-                  {b.handledBy && ` · last changed by ${b.handledBy.name}`}
-                </p>
-              </li>
+              </BookingCard>
             );
           })}
         </ul>
@@ -205,4 +191,15 @@ export default async function BookingsPage({ searchParams }: PageProps<"/admin/b
       )}
     </div>
   );
+}
+
+function orderFor(sort: keyof typeof sortLabels): Prisma.BookingOrderByWithRelationInput[] {
+  switch (sort) {
+    case "soonest":
+      return [{ date: "asc" }, { startHour: "asc" }];
+    case "latest":
+      return [{ date: "desc" }, { startHour: "desc" }];
+    case "sent":
+      return [{ createdAt: "desc" }];
+  }
 }
