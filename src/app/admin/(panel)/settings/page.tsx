@@ -11,7 +11,7 @@ export default async function SettingsPage() {
   const db = getDb();
   const [settings, hours] = await Promise.all([
     db.businessSettings.findUnique({ where: { id: 1 }, omit: { updatedAt: true } }),
-    db.openingHours.findMany({ orderBy: { weekday: "asc" } }),
+    db.openingHours.findMany({ orderBy: { weekday: "asc" }, omit: { updatedAt: true } }),
   ]);
 
   return (

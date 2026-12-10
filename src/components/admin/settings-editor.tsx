@@ -32,6 +32,7 @@ export type SettingsRow = {
   lng: number;
   mapUrl: string;
   areaServed: string[];
+  googleBusinessUrl: string | null;
   bankName: string;
   accountNumber: string;
   accountName: string;
@@ -90,6 +91,19 @@ export function BusinessForm({ s }: { s: SettingsRow }) {
           <input name="tiktokLikes" required maxLength={12} defaultValue={s.tiktokLikes} className={inputClass} />
         </Field>
       </div>
+      <Field
+        label="Google Business Profile link (optional)"
+        hint="Once Google approves your profile, open it, tap Share, copy the link and paste it here. It helps Google connect this site to your listing."
+      >
+        <input
+          name="googleBusinessUrl"
+          type="url"
+          maxLength={300}
+          placeholder="https://share.google/..."
+          defaultValue={s.googleBusinessUrl ?? ""}
+          className={inputClass}
+        />
+      </Field>
       <Field label="Address" hint="One line each, up to 4 lines.">
         <textarea name="addressLines" required rows={3} defaultValue={s.addressLines.join("\n")} className={textarea} />
       </Field>

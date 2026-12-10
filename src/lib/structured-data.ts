@@ -3,6 +3,7 @@ import {
   priceCategoryLabels,
   type PriceCategory,
   type PriceItem,
+  type TrainingCourse,
   type SiteContent,
 } from "@/content/site";
 import { faqList } from "@/content/copy";
@@ -34,11 +35,46 @@ function offer(item: PriceItem) {
   };
 }
 
+/** schema.org Offer for a training course, provided by the studio. */
+function courseOffer(course: TrainingCourse) {
+  const facts = [
+    course.includes.length > 0 && `Includes ${course.includes.join(", ")}.`,
+    course.duration && `Duration: ${course.duration}.`,
+    course.nextIntake && `Next intake: ${course.nextIntake}.`,
+  ].filter(Boolean);
+  return {
+    "@type": "Offer",
+    price: course.feeKobo / 100,
+    priceCurrency: "NGN",
+    itemOffered: {
+      "@type": "Course",
+      name: course.name,
+      ...(facts.length > 0 && { description: facts.join(" ") }),
+      provider: { "@id": id("business") },
+    },
+  };
+}
+
+/**
+ * Her uploaded photos (hero, then gallery). Bundled stock defaults are never listed:
+ * the Pexels licence must not imply they show her work. An upload carries `fallback`.
+ */
+function uploadedPhotos({ images, gallery }: Pick<SiteContent, "images" | "gallery">): string[] {
+  const urls = [images.hero, ...gallery].filter((img) => img.fallback).map((img) => img.src);
+  return [...new Set(urls)];
+}
+
 /** One @graph for the home page: BeautySalon + WebSite + FAQPage, built from site content. */
 export function homeJsonLd(
-  content: Pick<SiteContent, "business" | "booking" | "openingHours" | "priceList" | "payment">,
+  content: Pick<
+    SiteContent,
+    "business" | "booking" | "openingHours" | "priceList" | "payment" | "trainingCourses" | "images" | "gallery"
+  >,
 ) {
   const { business, booking, openingHours, priceList } = content;
+  const courses = content.trainingCourses.filter((t) => t.visible).sort((a, b) => a.sortOrder - b.sortOrder);
+  const shareImage = `${business.url}/opengraph-image`;
+  const photos = uploadedPhotos(content);
   const visible = priceList.filter((p) => p.visible).sort((a, b) => a.sortOrder - b.sortOrder);
   const categories = (Object.keys(priceCategoryLabels) as PriceCategory[]).filter((c) =>
     visible.some((p) => p.category === c),
@@ -57,7 +93,7 @@ export function homeJsonLd(
         url: business.url,
         telephone: business.phoneE164,
         ...(business.email && { email: business.email }),
-        image: `${business.url}/opengraph-image`,
+        image: photos.length > 0 ? [shareImage, ...photos] : shareImage,
         logo: `${business.url}/icon.svg`,
         priceRange: "₦₦",
         currenciesAccepted: "NGN",
@@ -77,7 +113,7 @@ export function homeJsonLd(
           ...spec,
         })),
         founder: { "@type": "Person", name: business.owner, alternateName: business.ownerAlias },
-        sameAs: [business.instagram, business.tiktok],
+        sameAs: [business.instagram, business.tiktok, ...(business.googleBusinessUrl ? [business.googleBusinessUrl] : [])],
         potentialAction: {
           "@type": "ReserveAction",
           target: `https://wa.me/${business.whatsapp}`,
@@ -86,11 +122,16 @@ export function homeJsonLd(
         hasOfferCatalog: {
           "@type": "OfferCatalog",
           name: "Price list",
-          itemListElement: categories.map((c) => ({
-            "@type": "OfferCatalog",
-            name: priceCategoryLabels[c],
-            itemListElement: visible.filter((p) => p.category === c).map(offer),
-          })),
+          itemListElement: [
+            ...categories.map((c) => ({
+              "@type": "OfferCatalog",
+              name: priceCategoryLabels[c],
+              itemListElement: visible.filter((p) => p.category === c).map(offer),
+            })),
+            ...(courses.length > 0
+              ? [{ "@type": "OfferCatalog", name: "Beauty training", itemListElement: courses.map(courseOffer) }]
+              : []),
+          ],
         },
       },
       {

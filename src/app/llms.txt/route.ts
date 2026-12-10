@@ -1,15 +1,17 @@
 import { faqList, policyItems } from "@/content/copy";
 import { loyalty, priceCategoryLabels, type PriceCategory } from "@/content/site";
 import { hourLabel, itemPriceLabel, weekSlotRange } from "@/lib/booking";
-import { getSiteContent } from "@/server/content";
+import { formatNaira } from "@/lib/utils";
+import { getReviewQuotes, getSiteContent } from "@/server/content";
 
 /**
  * Plain-text facts for AI answer engines (https://llmstxt.org). Built from site content.
  * Prerendered: every read inside getSiteContent is "use cache".
  */
 export async function GET() {
-  const content = await getSiteContent();
-  const { business, booking, priceList, services } = content;
+  const [content, quotes] = await Promise.all([getSiteContent(), getReviewQuotes()]);
+  const { business, booking, priceList, services, trainingCourses } = content;
+  const courses = trainingCourses.filter((t) => t.visible).sort((a, b) => a.sortOrder - b.sortOrder);
   const slots = weekSlotRange(booking.week);
   const prices = priceList.filter((p) => p.visible).sort((a, b) => a.sortOrder - b.sortOrder);
   const categories = (Object.keys(priceCategoryLabels) as PriceCategory[]).filter((c) =>
@@ -47,6 +49,20 @@ export async function GET() {
         .map((p) => `- ${p.name}: ${itemPriceLabel(p)}${p.note ? ` (${p.note})` : ""}`),
     ]),
     ``,
+    ...(courses.length > 0
+      ? [
+          `## Beauty training`,
+          ...courses.flatMap((t) => [
+            ``,
+            `### ${t.name}`,
+            `- Duration: ${t.duration}`,
+            `- Fee: ${formatNaira(t.feeKobo)}`,
+            `- Next intake: ${t.nextIntake}`,
+            ...(t.includes.length > 0 ? [`- Includes: ${t.includes.join(", ")}`] : []),
+          ]),
+          ``,
+        ]
+      : []),
     `## Booking`,
     `- Book on ${business.url}: choose services, a date and an hourly start time${slots ? ` from ${hourLabel(slots.first)} to ${hourLabel(slots.last)}` : ""}. The booking is sent to the studio on WhatsApp.`,
     `- A ${booking.depositPercent}% deposit locks in the appointment. Customers pay by bank transfer and send proof of payment on WhatsApp; the booking is confirmed when the studio replies.`,
@@ -55,6 +71,16 @@ export async function GET() {
     ...policyItems(booking.depositPercent).map((p) => `- ${p.title}: ${p.body}`),
     `- Loyalty card: ${loyalty.map((l) => `${l.discount} on the ${l.visit}`).join(", ")}.`,
     ``,
+    ...(quotes.length > 0
+      ? [
+          `## What clients say`,
+          ...quotes.map(
+            (q) =>
+              `- "${q.body.replace(/\s+/g, " ").trim()}" (${q.author}${q.service ? `, ${q.service}` : ""}${q.rating > 0 ? `, ${q.rating} of 5 stars` : ""})`,
+          ),
+          ``,
+        ]
+      : []),
     `## FAQ`,
     ...faqList(content).flatMap((f) => [``, `### ${f.q}`, f.a]),
     ``,

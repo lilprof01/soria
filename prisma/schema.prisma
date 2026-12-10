@@ -315,7 +315,9 @@ model BusinessSettings {
   lng             Float
   mapUrl          String
   areaServed      String[]
-  bankName        String
+  /// Her Google Business Profile link (JSON-LD sameAs). Null until the profile exists.
+  googleBusinessUrl String?
+  bankName       String
   accountNumber   String
   accountName     String
   depositPercent  Int
@@ -333,5 +335,7 @@ model OpeningHours {
   /// Minutes after midnight, e.g. 480 = 8:00am.
   opensMin  Int
   closesMin Int
-  closed    Boolean @default(false)
+  closed    Boolean  @default(false)
+  /// Read by the sitemap's lastModified, never shown.
+  updatedAt DateTime @default(now()) @updatedAt
 }

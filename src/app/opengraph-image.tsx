@@ -4,8 +4,9 @@ import { cacheLife } from "next/cache";
 import { ImageResponse } from "next/og";
 import { business } from "@/content/site";
 import { hoursPhrase } from "@/lib/hours";
-import { getOpeningHours } from "@/server/content";
+import { getOpeningHours, getSettings } from "@/server/content";
 
+/** Next only takes a static string here; the picture itself is drawn from the DB. */
 export const alt = `${business.name}: lash extensions, brows, nails and hair in Sango Ota`;
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
@@ -19,7 +20,19 @@ async function italianaFont() {
 }
 
 export default async function Image() {
-  const [italiana, openingHours] = await Promise.all([italianaFont(), getOpeningHours()]);
+  const [italiana, openingHours, { business }] = await Promise.all([
+    italianaFont(),
+    getOpeningHours(),
+    getSettings(),
+  ]);
+  // "Soria" big, "BEAUTY STUDIO" under it; a renamed studio keeps the same layout.
+  const wordmark = business.shortName.toUpperCase();
+  const rest = business.name.toLowerCase().startsWith(business.shortName.toLowerCase())
+    ? business.name.slice(business.shortName.length).trim()
+    : business.name;
+  const subline = rest.toUpperCase();
+  // 150px fits about 7 letters beside the lash mark; longer names shrink to stay on one line.
+  const wordmarkSize = Math.min(150, Math.floor(1050 / Math.max(wordmark.length, 1)));
 
   return new ImageResponse(
     <div
@@ -36,10 +49,10 @@ export default async function Image() {
       }}
     >
       <div style={{ display: "flex", flexDirection: "column" }}>
-        <div style={{ fontSize: 150, letterSpacing: "0.3em", lineHeight: 1 }}>SORIA</div>
-        <div style={{ marginTop: 18, fontSize: 30, letterSpacing: "0.5em", color: "#cdb0ea" }}>
-          BEAUTY STUDIO
-        </div>
+        <div style={{ fontSize: wordmarkSize, letterSpacing: "0.3em", lineHeight: 1 }}>{wordmark}</div>
+        {subline && (
+          <div style={{ marginTop: 18, fontSize: 30, letterSpacing: "0.5em", color: "#cdb0ea" }}>{subline}</div>
+        )}
         <div style={{ marginTop: 44, width: 96, height: 2, background: "#b48ddb" }} />
         <div style={{ marginTop: 40, fontSize: 38 }}>Lash extensions · Brows · Nails · Hair</div>
         <div style={{ marginTop: 14, fontSize: 30, color: "#cdb0ea" }}>

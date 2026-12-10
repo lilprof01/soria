@@ -1,19 +1,16 @@
 import type { MetadataRoute } from "next";
-import { cacheLife } from "next/cache";
 import { business } from "@/content/site";
+import { getContentUpdatedAt } from "@/server/content";
 
-/** Build time, as before. Cached so the sitemap stays prerendered under Cache Components. */
-async function builtAt() {
-  "use cache";
-  cacheLife("max");
-  return new Date();
-}
-
+/**
+ * lastModified = her most recent content edit. Prerendered: the read is "use cache",
+ * tagged with every content tag, so admin saves refresh it.
+ */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   return [
     {
       url: business.url,
-      lastModified: await builtAt(),
+      lastModified: await getContentUpdatedAt(),
       changeFrequency: "weekly",
       priority: 1,
     },

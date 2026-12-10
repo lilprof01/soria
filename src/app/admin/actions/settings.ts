@@ -47,6 +47,17 @@ const coordinate = (label: string, limit: number) =>
     .min(-limit, `${label} is out of range.`)
     .max(limit, `${label} is out of range.`);
 
+/** Hosts a Google Business Profile share link can come from. */
+const GOOGLE_HOSTS = /(^|\.)(google\.com|google\.com\.ng|goo\.gl|g\.page|share\.google)$/i;
+
+/** Optional: empty → null. Otherwise a full https:// link on a Google host. */
+const googleBusinessUrl = optionalText(300).pipe(
+  z
+    .url({ protocol: /^https$/, error: "Google Business Profile: paste the full https:// link, or leave it empty." })
+    .refine((v) => GOOGLE_HOSTS.test(new URL(v).hostname), "Google Business Profile: paste the link Google gives you (Share → Copy link).")
+    .nullable(),
+);
+
 const businessSchema = z.object({
   name: text("Business name", 60),
   shortName: text("Short name", 30),
@@ -66,6 +77,7 @@ const businessSchema = z.object({
   lng: coordinate("Longitude", 180),
   mapUrl: z.url({ protocol: /^https$/, error: "Map link: paste the full https:// link." }),
   areaServed: lines("Areas served", 12, 40),
+  googleBusinessUrl,
 });
 
 const BUSINESS_FIELDS = [
@@ -87,6 +99,7 @@ const BUSINESS_FIELDS = [
   "lng",
   "mapUrl",
   "areaServed",
+  "googleBusinessUrl",
 ] as const;
 
 export async function updateBusiness(_prev: EditorState, formData: FormData): Promise<EditorState> {

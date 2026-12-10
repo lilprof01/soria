@@ -10,6 +10,7 @@ export { contentTags } from "./cache";
 export { getImages } from "./images";
 export { getOpeningHours, getSettings } from "./settings";
 export { getPriceList, getReviews, getServiceRows, getTrainingCourses } from "./catalog";
+export { getContentUpdatedAt, getReviewQuotes, type ReviewQuote } from "./seo";
 
 /** Business info with display hours derived from the weekly OpeningHours rows. */
 export async function getBusiness(): Promise<SiteContent["business"]> {

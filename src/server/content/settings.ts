@@ -63,6 +63,7 @@ export async function getSettings(): Promise<SettingsContent> {
           tiktokLikes: row.tiktokLikes,
           tagline: row.tagline,
           areaServed: row.areaServed,
+          googleBusinessUrl: row.googleBusinessUrl,
         },
         payment: {
           bankName: row.bankName,
@@ -98,7 +99,7 @@ export async function getOpeningHours(): Promise<DayHours[]> {
   return readOrFallback(
     "hours",
     async () => {
-      const rows = await getDb().openingHours.findMany({ orderBy: { weekday: "asc" } });
+      const rows = await getDb().openingHours.findMany({ orderBy: { weekday: "asc" }, omit: { updatedAt: true } });
       return rows.length > 0 ? rows : null;
     },
     hoursFallback,

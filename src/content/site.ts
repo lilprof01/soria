@@ -110,6 +110,8 @@ export const business = {
   opens: "08:00",
   closes: "20:00",
   areaServed: ["Sango Ota", "Ota", "Ijoko", "Agbado", "Ifo", "Ogun State"],
+  /** Her Google Business Profile link, set in the back office once the profile exists. */
+  googleBusinessUrl: null as string | null,
 };
 
 /** Where the 50% booking deposit is paid until online payment is added. */
