@@ -1,4 +1,5 @@
 import { faqList, policyItems } from "@/content/copy";
+import { servicePageView, visibleServicePages } from "@/content/service-pages";
 import { loyalty, priceCategoryLabels, type PriceCategory } from "@/content/site";
 import { hourLabel, itemPriceLabel, weekSlotRange } from "@/lib/booking";
 import { formatNaira } from "@/lib/utils";
@@ -13,6 +14,7 @@ export async function GET() {
   const { business, booking, priceList, services, trainingCourses } = content;
   const courses = trainingCourses.filter((t) => t.visible).sort((a, b) => a.sortOrder - b.sortOrder);
   const slots = weekSlotRange(booking.week);
+  const pages = visibleServicePages(content);
   const prices = priceList.filter((p) => p.visible).sort((a, b) => a.sortOrder - b.sortOrder);
   const categories = (Object.keys(priceCategoryLabels) as PriceCategory[]).filter((c) =>
     prices.some((p) => p.category === c),
@@ -40,6 +42,13 @@ export async function GET() {
       .sort((a, b) => a.sortOrder - b.sortOrder)
       .map((s) => `- ${s.name} (${s.tagline}): ${s.description}`),
     ``,
+    ...(pages.length > 0
+      ? [
+          `## Service pages`,
+          ...pages.map((p) => `- [${p.label}](${business.url}${p.href}): ${servicePageView(p.slug, content)?.description ?? ""}`),
+          ``,
+        ]
+      : []),
     `## Prices (Nigerian naira, fixed and non-negotiable)`,
     ...categories.flatMap((c) => [
       ``,

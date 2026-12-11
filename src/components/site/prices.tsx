@@ -3,47 +3,33 @@
 import { motion } from "motion/react";
 import { Tabs } from "radix-ui";
 import { useState } from "react";
-import { BadgeCheck, CalendarClock, Check, Gift, Plus, ShieldCheck, Wallet } from "lucide-react";
-import { useBooking } from "@/components/booking/booking-provider";
+import { BadgeCheck, CalendarClock, Gift, ShieldCheck, Wallet } from "lucide-react";
+import Link from "next/link";
 import { Reveal, SplitWords } from "@/components/motion";
 import { policyItems } from "@/content/copy";
+import { pagesForPriceCategory, type ServicePageLink } from "@/content/service-pages";
 import {
   loyalty,
   priceCategoryLabels,
   type PriceCategory,
   type PriceItem,
 } from "@/content/site";
-import { cn, formatNaira, whatsappLink } from "@/lib/utils";
+import { whatsappLink } from "@/lib/utils";
+import { PriceRowContent, priceRowClass } from "./price-row";
 
 const policyIcons = [Wallet, BadgeCheck, CalendarClock, ShieldCheck];
-
-function PriceValue({ item }: { item: PriceItem }) {
-  if (!item.showPrice) return <>Enquire</>;
-  if (item.pricing === "range" && item.priceMaxKobo) {
-    return (
-      <>
-        {formatNaira(item.priceKobo)} to {formatNaira(item.priceMaxKobo)}
-      </>
-    );
-  }
-  return (
-    <>
-      {item.pricing === "from" && (
-        <span className="mr-1 text-[11px] tracking-[0.18em] text-muted">FROM</span>
-      )}
-      {formatNaira(item.priceKobo)}
-    </>
-  );
-}
 
 export function Prices({
   priceList,
   depositPercent,
   whatsapp,
+  pages,
 }: {
   priceList: PriceItem[];
   depositPercent: number;
   whatsapp: string;
+  /** Visible service landing pages, linked under their price tab. */
+  pages: ServicePageLink[];
 }) {
   const items = priceList.filter((p) => p.visible);
   const categories = (Object.keys(priceCategoryLabels) as PriceCategory[]).filter((c) =>
@@ -51,7 +37,6 @@ export function Prices({
   );
   const [tab, setTab] = useState<PriceCategory>(categories[0]);
   const [hovered, setHovered] = useState<PriceCategory | null>(null);
-  const { isSelected, toggle } = useBooking();
 
   return (
     <section id="prices" className="bg-surface py-24 lg:py-36">
@@ -128,44 +113,25 @@ export function Prices({
                           transition: { duration: 0.6, ease: [0.22, 1, 0.36, 1] },
                         },
                       }}
-                      className="flex items-end gap-4 border-b border-line/70 py-5"
+                      className={priceRowClass}
                     >
-                      <div className="flex min-w-0 flex-col gap-1">
-                        <span className="font-display text-[clamp(1.4rem,2.6vw,2rem)] leading-tight">
-                          {p.name}
-                        </span>
-                        {p.note && <span className="text-[13px] text-muted">{p.note}</span>}
-                      </div>
-                      <span
-                        aria-hidden
-                        className="mb-2 hidden flex-1 border-b border-dotted border-muted/40 sm:block"
-                      />
-                      <span className="ml-auto shrink-0 text-right text-[15px] font-medium sm:ml-0">
-                        <PriceValue item={p} />
-                      </span>
-                      {p.bookable && (
-                        <button
-                          type="button"
-                          onClick={() => toggle(p.id)}
-                          aria-pressed={isSelected(p.id)}
-                          aria-label={`${isSelected(p.id) ? "Remove" : "Add"} ${p.name} ${isSelected(p.id) ? "from" : "to"} booking`}
-                          className={cn(
-                            "grid size-9 shrink-0 place-items-center self-center rounded-full border transition-colors duration-300",
-                            isSelected(p.id)
-                              ? "border-accent bg-accent text-on-accent"
-                              : "border-ink/20 hover:border-accent hover:text-accent-ink",
-                          )}
-                        >
-                          {isSelected(p.id) ? (
-                            <Check className="size-4" />
-                          ) : (
-                            <Plus className="size-4" />
-                          )}
-                        </button>
-                      )}
+                      <PriceRowContent item={p} />
                     </motion.li>
                   ))}
               </motion.ul>
+              {pagesForPriceCategory(pages, c).length > 0 && (
+                <p className="mt-6 flex flex-wrap gap-x-8 gap-y-2">
+                  {pagesForPriceCategory(pages, c).map((page) => (
+                    <Link
+                      key={page.slug}
+                      href={page.href}
+                      className="text-[15px] tracking-[0.06em] text-muted underline-offset-4 transition-colors hover:text-accent-ink hover:underline"
+                    >
+                      More about {page.label.toLowerCase()} →
+                    </Link>
+                  ))}
+                </p>
+              )}
               {c === "retail" && (
                 <p className="mt-4 text-[13px] text-muted">Available to buy in the studio.</p>
               )}

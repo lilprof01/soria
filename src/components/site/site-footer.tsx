@@ -1,5 +1,7 @@
 import { InstagramIcon, TikTokIcon, WhatsAppIcon } from "@/components/icons";
 import { cacheLife } from "next/cache";
+import Link from "next/link";
+import type { ServicePageLink } from "@/content/service-pages";
 import { navLinks, type Business } from "@/content/site";
 import { whatsappLink } from "@/lib/utils";
 
@@ -10,10 +12,20 @@ async function CopyrightYear() {
   return <>{new Date().getFullYear()}</>;
 }
 
-export function SiteFooter({ business }: { business: Business }) {
+export function SiteFooter({
+  business,
+  pages,
+  home = true,
+}: {
+  business: Business;
+  /** Visible service landing pages. */
+  pages: ServicePageLink[];
+  /** false on other pages: section links point at the home page. */
+  home?: boolean;
+}) {
   return (
     <footer className="grain relative overflow-hidden bg-night pt-20 text-cream">
-      <div className="container-luxe grid grid-cols-1 gap-12 pb-16 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="container-luxe grid grid-cols-1 gap-12 pb-16 sm:grid-cols-2 lg:grid-cols-5">
         <div className="flex flex-col gap-4 lg:col-span-2">
           <span className="text-[11px] tracking-[0.3em] text-accent uppercase">{business.tagline}</span>
           <p className="max-w-[360px] font-display text-3xl leading-snug">Beauty in every detail, right here in Sango Ota.</p>
@@ -32,9 +44,17 @@ export function SiteFooter({ business }: { business: Business }) {
         <nav aria-label="Footer" className="flex flex-col gap-3 text-[14px] text-cream/70">
           <span className="mb-2 text-[11px] tracking-[0.25em] text-accent">EXPLORE</span>
           {navLinks.map((l) => (
-            <a key={l.href} href={l.href} className="w-fit hover:text-accent">{l.label}</a>
+            <a key={l.href} href={(home ? "" : "/") + l.href} className="w-fit hover:text-accent">{l.label}</a>
           ))}
         </nav>
+        {pages.length > 0 && (
+          <nav aria-label="Services" className="flex flex-col gap-3 text-[14px] text-cream/70">
+            <span className="mb-2 text-[11px] tracking-[0.25em] text-accent">SERVICES</span>
+            {pages.map((p) => (
+              <Link key={p.slug} href={p.href} className="w-fit hover:text-accent">{p.label}</Link>
+            ))}
+          </nav>
+        )}
         <div className="flex flex-col gap-3 text-[14px] text-cream/70">
           <span className="mb-2 text-[11px] tracking-[0.25em] text-accent">CONTACT</span>
           <a href={`tel:${business.phoneE164}`} className="w-fit hover:text-accent">{business.phoneDisplay}</a>

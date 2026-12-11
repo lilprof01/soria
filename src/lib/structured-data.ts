@@ -7,6 +7,7 @@ import {
   type SiteContent,
 } from "@/content/site";
 import { faqList } from "@/content/copy";
+import type { ServicePageView } from "@/content/service-pages";
 import { hoursSpec } from "@/lib/hours";
 
 const id = (frag: string) => `${siteBusiness.url}/#${frag}`;
@@ -146,6 +147,93 @@ export function homeJsonLd(
         "@type": "FAQPage",
         "@id": id("faq"),
         mainEntity: faqList(content).map((f) => ({
+          "@type": "Question",
+          name: f.q,
+          acceptedAnswer: { "@type": "Answer", text: f.a },
+        })),
+      },
+    ],
+  };
+}
+
+/**
+ * @graph for a service landing page: Service (with its price rows) or the training
+ * courses, a BreadcrumbList and the page's FAQPage. The studio itself is described on
+ * the home page; here it is referenced by @id with the basics repeated.
+ */
+export function servicePageJsonLd(
+  view: ServicePageView,
+  { business }: Pick<SiteContent, "business">,
+) {
+  const url = `${business.url}${view.path}`;
+  const provider = {
+    "@type": "BeautySalon",
+    "@id": id("business"),
+    name: business.name,
+    url: business.url,
+    telephone: business.phoneE164,
+    address: {
+      "@type": "PostalAddress",
+      streetAddress: business.addressLines[0],
+      addressLocality: "Sango Ota",
+      addressRegion: "Ogun State",
+      addressCountry: "NG",
+    },
+  };
+  const areaServed = business.areaServed.map((name) => ({ "@type": "Place", name }));
+
+  const main =
+    view.courses.length > 0
+      ? {
+          "@type": "ItemList",
+          "@id": `${url}#courses`,
+          name: view.def.h1.replace(/\.$/, ""),
+          itemListElement: view.courses.map((c, i) => {
+            const { itemOffered, ...offerOnly } = courseOffer(c);
+            return {
+              "@type": "ListItem",
+              position: i + 1,
+              item: { ...itemOffered, offers: offerOnly },
+            };
+          }),
+        }
+      : {
+          "@type": "Service",
+          "@id": `${url}#service`,
+          name: view.def.label,
+          serviceType: view.def.label,
+          description: view.description,
+          url,
+          provider: { "@id": id("business") },
+          areaServed,
+          hasOfferCatalog: {
+            "@type": "OfferCatalog",
+            name: `${view.def.label} prices`,
+            itemListElement: view.sections.map((s) => ({
+              "@type": "OfferCatalog",
+              name: s.heading,
+              itemListElement: s.items.map(offer),
+            })),
+          },
+        };
+
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      provider,
+      main,
+      {
+        "@type": "BreadcrumbList",
+        "@id": `${url}#breadcrumb`,
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: business.name, item: business.url },
+          { "@type": "ListItem", position: 2, name: view.def.label, item: url },
+        ],
+      },
+      {
+        "@type": "FAQPage",
+        "@id": `${url}#faq`,
+        mainEntity: view.faqs.map((f) => ({
           "@type": "Question",
           name: f.q,
           acceptedAnswer: { "@type": "Answer", text: f.a },

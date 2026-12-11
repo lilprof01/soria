@@ -9,7 +9,19 @@ import { BookButton } from "@/components/booking/book-button";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { InstagramIcon, TikTokIcon } from "@/components/icons";
 
-export function SiteHeader({ name, instagram, tiktok }: { name: string; instagram: string; tiktok: string }) {
+/** `home` = false on other pages: section links then point at the home page ("/#prices"). */
+export function SiteHeader({
+  name,
+  instagram,
+  tiktok,
+  home = true,
+}: {
+  name: string;
+  instagram: string;
+  tiktok: string;
+  home?: boolean;
+}) {
+  const base = home ? "" : "/";
   const { scrollY } = useScroll();
   const [hidden, setHidden] = useState(false);
   const [solid, setSolid] = useState(false);
@@ -42,7 +54,7 @@ export function SiteHeader({ name, instagram, tiktok }: { name: string; instagra
       >
         <div className="container-luxe flex h-[76px] items-center justify-between gap-6 lg:h-[88px]">
           <a
-            href="#top"
+            href={home ? "#top" : "/"}
             className={cn("relative z-10 flex flex-col leading-none", open && "text-cream")}
             aria-label={`${name} home`}
           >
@@ -55,7 +67,7 @@ export function SiteHeader({ name, instagram, tiktok }: { name: string; instagra
             className="hidden items-center gap-9 text-[13px] font-medium tracking-[0.2em] lg:flex"
           >
             {navLinks.map((l) => (
-              <a key={l.href} href={l.href} className="group relative py-2 uppercase">
+              <a key={l.href} href={base + l.href} className="group relative py-2 uppercase">
                 {l.label}
                 <span className="absolute inset-x-0 bottom-0 h-px origin-right scale-x-0 bg-accent transition-transform duration-500 ease-luxe group-hover:origin-left group-hover:scale-x-100" />
               </a>
@@ -111,7 +123,7 @@ export function SiteHeader({ name, instagram, tiktok }: { name: string; instagra
               {navLinks.map((l, i) => (
                 <div key={l.href} className="overflow-hidden">
                   <motion.a
-                    href={l.href}
+                    href={base + l.href}
                     onClick={() => toggle(false)}
                     initial={{ y: "100%" }}
                     animate={{ y: "0%" }}

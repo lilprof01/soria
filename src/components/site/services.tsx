@@ -1,7 +1,9 @@
 import { SlotImage } from "@/components/slot-image";
 import { ArrowUpRight } from "lucide-react";
+import Link from "next/link";
 import { Reveal, SplitWords } from "@/components/motion";
 import { BookButton } from "@/components/booking/book-button";
+import { pageForService, type ServicePageLink } from "@/content/service-pages";
 import type { PriceCategory, Service, ServiceCategory } from "@/content/site";
 import { formatNaira } from "@/lib/utils";
 
@@ -20,7 +22,7 @@ function durationLabel(mins: number) {
   return m ? `${h}h ${m}m` : `${h}h`;
 }
 
-export function Services({ services }: { services: Service[] }) {
+export function Services({ services, pages }: { services: Service[]; pages: ServicePageLink[] }) {
   const list = services.filter((s) => s.visible).sort((a, b) => a.sortOrder - b.sortOrder);
 
   return (
@@ -56,7 +58,16 @@ export function Services({ services }: { services: Service[] }) {
                     0{i + 1}
                   </span>
                   <h3 className="font-display text-[clamp(1.9rem,3.6vw,3.25rem)] leading-none transition-transform duration-700 ease-luxe lg:group-hover:translate-x-4">
-                    {s.name}
+                    {pageForService(pages, s.slug) ? (
+                      <Link
+                        href={pageForService(pages, s.slug)!.href}
+                        className="underline-offset-[6px] decoration-1 hover:underline"
+                      >
+                        {s.name}
+                      </Link>
+                    ) : (
+                      s.name
+                    )}
                   </h3>
                   <span className="text-[13px] tracking-[0.12em] text-muted lg:hidden">
                     {s.tagline}
