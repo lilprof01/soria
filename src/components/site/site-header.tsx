@@ -3,6 +3,9 @@
 import { AnimatePresence, motion, useMotionValueEvent, useScroll } from "motion/react";
 import { useLenis } from "lenis/react";
 import { useState } from "react";
+import Link from "next/link";
+import { ChevronDown } from "lucide-react";
+import type { ServicePageLink } from "@/content/service-pages";
 import { navLinks } from "@/content/site";
 import { cn } from "@/lib/utils";
 import { BookButton } from "@/components/booking/book-button";
@@ -15,11 +18,14 @@ export function SiteHeader({
   instagram,
   tiktok,
   home = true,
+  pages = [],
 }: {
   name: string;
   instagram: string;
   tiktok: string;
   home?: boolean;
+  /** Visible service landing pages, listed under "Services". */
+  pages?: ServicePageLink[];
 }) {
   const base = home ? "" : "/";
   const { scrollY } = useScroll();
@@ -66,12 +72,37 @@ export function SiteHeader({
             aria-label="Main"
             className="hidden items-center gap-9 text-[13px] font-medium tracking-[0.2em] lg:flex"
           >
-            {navLinks.map((l) => (
-              <a key={l.href} href={base + l.href} className="group relative py-2 uppercase">
-                {l.label}
-                <span className="absolute inset-x-0 bottom-0 h-px origin-right scale-x-0 bg-accent transition-transform duration-500 ease-luxe group-hover:origin-left group-hover:scale-x-100" />
-              </a>
-            ))}
+            {navLinks.map((l) =>
+              l.href === "#services" && pages.length > 0 ? (
+                <div key={l.href} className="group/menu relative">
+                  <a href={base + l.href} aria-haspopup="true" className="group relative flex items-center gap-1.5 py-2 uppercase">
+                    {l.label}
+                    <ChevronDown className="size-3.5 transition-transform duration-300 group-hover/menu:rotate-180 group-focus-within/menu:rotate-180" aria-hidden />
+                    <span className="absolute inset-x-0 bottom-0 h-px origin-right scale-x-0 bg-accent transition-transform duration-500 ease-luxe group-hover:origin-left group-hover:scale-x-100" />
+                  </a>
+                  {/* Opens on hover and on keyboard focus (focus-within), no JS. */}
+                  <div className="invisible absolute left-1/2 top-full -translate-x-1/2 pt-4 opacity-0 transition-[opacity,visibility] duration-300 group-hover/menu:visible group-hover/menu:opacity-100 group-focus-within/menu:visible group-focus-within/menu:opacity-100">
+                    <ul className="min-w-[230px] border border-line bg-bg py-3 shadow-[0_24px_60px_-24px_rgba(0,0,0,0.3)]">
+                      {pages.map((p) => (
+                        <li key={p.slug}>
+                          <Link
+                            href={p.href}
+                            className="block px-6 py-2.5 text-[12px] uppercase tracking-[0.2em] text-muted transition-colors hover:text-accent-ink focus-visible:text-accent-ink"
+                          >
+                            {p.label}
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
+              ) : (
+                <a key={l.href} href={base + l.href} className="group relative py-2 uppercase">
+                  {l.label}
+                  <span className="absolute inset-x-0 bottom-0 h-px origin-right scale-x-0 bg-accent transition-transform duration-500 ease-luxe group-hover:origin-left group-hover:scale-x-100" />
+                </a>
+              ),
+            )}
           </nav>
 
           <div className={cn("relative z-10 flex items-center gap-3", open && "text-cream")}>
@@ -118,7 +149,7 @@ export function SiteHeader({
           >
             <nav
               aria-label="Mobile"
-              className="container-luxe flex flex-1 flex-col justify-center gap-2"
+              className="container-luxe flex flex-1 flex-col justify-center gap-2 pt-24"
             >
               {navLinks.map((l, i) => (
                 <div key={l.href} className="overflow-hidden">
@@ -134,6 +165,20 @@ export function SiteHeader({
                     <span className="font-sans text-xs tracking-[0.2em] text-accent">0{i + 1}</span>
                     {l.label}
                   </motion.a>
+                  {l.href === "#services" && pages.length > 0 && (
+                    <motion.div
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1, transition: { delay: 0.55 } }}
+                      exit={{ opacity: 0 }}
+                      className="flex flex-wrap gap-x-5 gap-y-2 pb-3 pl-9 text-[12px] uppercase tracking-[0.18em] text-cream/70"
+                    >
+                      {pages.map((p) => (
+                        <Link key={p.slug} href={p.href} onClick={() => toggle(false)} className="py-1 hover:text-accent">
+                          {p.label}
+                        </Link>
+                      ))}
+                    </motion.div>
+                  )}
                 </div>
               ))}
             </nav>

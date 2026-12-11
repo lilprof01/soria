@@ -75,6 +75,7 @@ export async function ServiceLandingPage({ slug }: { slug: ServicePageSlug }) {
         instagram={business.instagram}
         tiktok={business.tiktok}
         home={false}
+        pages={pages}
       />
       <main>
         <PageIntro view={view} whatsapp={business.whatsapp} />

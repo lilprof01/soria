@@ -30,7 +30,7 @@ export default async function Home() {
   return (
     <BookingProvider content={{ booking, payment, priceList, whatsapp: business.whatsapp }}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd }} />
-      <SiteHeader name={business.name} instagram={business.instagram} tiktok={business.tiktok} />
+      <SiteHeader name={business.name} instagram={business.instagram} tiktok={business.tiktok} pages={pages} />
       <main>
         <Hero
           appointment={appointmentPhrase(content.openingHours)}
